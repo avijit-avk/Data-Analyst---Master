@@ -279,6 +279,37 @@ export const OPEN_ENDED_TASKS: OpenEndedTask[] = [
     explanation:
       'Combines Answer-First clarity, financial quantification, budget realism, and statistical humility.',
   },
+  {
+    id: 'oe-ai-audit',
+    moduleId: 'mod-ai',
+    labId: 'lab-ai-bugs',
+    taskType: 'ai_workflow_audit',
+    title: 'Audit & Rewrite a Broken AI Prompt + SQL Query',
+    prompt:
+      'A junior analyst pasted this prompt into an AI chat: "Give me customer credit card spend and average credit limit by tier from cc_accounts and credit_card_transactions." The AI returned `SELECT a.card_tier, SUM(a.credit_limit), SUM(t.amount) FROM cc_accounts a JOIN credit_card_transactions t ON a.account_id = t.account_id GROUP BY a.card_tier`. Diagnose TWO analytical bugs in that AI SQL AND write the key constraints you would add to the prompt (plus privacy rule) so it produces verified results.',
+    contextData:
+      'Tables: cc_accounts (1 row = 1 account; PK account_id; credit_limit), credit_card_transactions (many swipes per account; status IN ("Approved","Declined","Flagged")).',
+    datasetId: 'ds-banking',
+    requiredResponseFormat:
+      '3 labeled parts: (1) Two SQL Bugs Found, (2) Prompt Constraints Added (Schema/Grain/Exclusions), (3) Privacy Rule.',
+    recommendedLength: '5–8 lines (80–150 words)',
+    hint: 'Identify (a) join fan-out duplicating `a.credit_limit` per transaction swipe and (b) missing `status = "Approved"` filter leaking Declined/Flagged rows. In the prompt, require CTE pre-aggregation + schema/synthetic rows only (no PII).',
+    rubric: OPEN_ENDED_DEFAULT_RUBRIC,
+    validationRule: {
+      requiredKeywordGroups: [
+        ['fan-out', 'fan out', 'duplicate', 'credit_limit', 'grain', 'multipl'],
+        ['approved', 'declined', 'flagged', 'status'],
+        ['pre-aggregat', 'cte', 'schema', 'grain'],
+        ['pii', 'anonym', 'synthetic', 'dummy', 'privacy', 'sensitive'],
+      ],
+      nudge:
+        'Cover (1) join fan-out on credit_limit, (2) missing status = "Approved" filter, (3) prompt constraints (grain/CTE pre-aggregation), and (4) privacy/anonymization rule.',
+    },
+    referenceAnswer:
+      '1) Two AI SQL Bugs: (a) Join fan-out duplicates `a.credit_limit` across every transaction swipe for an account; (b) Missing `WHERE t.status = "Approved"` leaks Declined and Flagged transactions into spend.\n2) Prompt Constraints Added: Specify table grain (1 row = 1 account vs many transactions), require pre-aggregating transactions by `account_id` in a CTE before joining to `cc_accounts`, require `WHERE status = "Approved"`, and request a single-table grand total tie-out.\n3) Privacy Rule: Share only schema/grain metadata and synthetic dummy rows—never real customer names, card IDs, or production balances.',
+    explanation:
+      'Effective AI-assisted analytics pairs precise schema/grain prompting with fan-out/status audits and strict zero-PII data hygiene.',
+  },
 ];
 
 export function getOpenEndedTasksForModule(moduleId: string): OpenEndedTask[] {

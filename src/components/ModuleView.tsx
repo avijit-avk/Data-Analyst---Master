@@ -12,6 +12,7 @@ import { getLabById } from '../data/lmsLabs';
 import { getQuizById } from '../data/lmsQuizzes';
 import { getOpenEndedTasksForModule } from '../data/openEndedTasks';
 import { BehavioralAnswerRecord, LmsLocalState } from '../types/academy';
+import { AiPromptLibraryPanel } from './AiPromptLibraryPanel';
 import { BehavioralInterviewPanel } from './BehavioralInterviewPanel';
 import { CourseIcon } from './CourseIcon';
 import { OpenEndedEvaluator } from './OpenEndedEvaluator';
@@ -47,7 +48,7 @@ export function ModuleView({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <p className="text-xs font-medium uppercase tracking-wider text-blue-600">
-              8-Module Sequential Curriculum + Launch Readiness
+              {orderedModules.length}-Module Sequential Curriculum + Launch Readiness
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
               All Learning Modules
@@ -440,6 +441,9 @@ export function ModuleView({
         onToggleRubric={onToggleOpenEndedRubric}
         onResetTask={onResetOpenEndedTask}
       />
+
+      {/* Module 9 (mod-ai): Built-In Offline Analyst AI Prompt Library */}
+      {mod.id === 'mod-ai' && <AiPromptLibraryPanel />}
 
       {/* Module 8 (mod-6): Behavioral Interview Studio + Career/Timed Shortcuts */}
       {mod.id === 'mod-6' && (

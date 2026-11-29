@@ -6,7 +6,8 @@ export type ModuleIconKey =
   | 'statistics'
   | 'powerbi'
   | 'projects'
-  | 'interview';
+  | 'interview'
+  | 'ai';
 
 export type NavSection =
   | 'dashboard'
@@ -59,6 +60,16 @@ export interface LessonStatisticsFraming {
   decision: string;
 }
 
+export interface LessonBeforeAfterExample {
+  label: string;
+  weakTitle: string;
+  weakContent: string;
+  weakIssue: string;
+  strongTitle: string;
+  strongContent: string;
+  strongWhyItWorks: string;
+}
+
 export interface LmsLesson {
   id: string;
   moduleId: string;
@@ -69,6 +80,7 @@ export interface LmsLesson {
   learningObjective?: string;
   coreConcepts: LessonConceptBlock[];
   syntaxReference: LessonSyntaxItem[];
+  beforeAfterExamples?: LessonBeforeAfterExample[];
   workedExample: {
     scenario: string;
     steps: LessonWorkedStep[];
@@ -143,7 +155,16 @@ export interface PracticeAnswerValidationRule {
   nudge: string;
 }
 
-export type LabExerciseKind = 'formula' | 'sql' | 'metric' | 'python' | 'statistics';
+export type LabExerciseKind = 'formula' | 'sql' | 'metric' | 'python' | 'statistics' | 'ai-bug';
+
+export interface AiBugScenario {
+  aiToolType: 'SQL' | 'Excel' | 'Power BI DAX';
+  aiAssistantPrompt: string;
+  buggyArtifactLabel: string;
+  buggyArtifactCode: string;
+  observedSymptom: string;
+  sampleContext: string;
+}
 
 export interface LabExercise {
   id: string;
@@ -155,6 +176,7 @@ export interface LabExercise {
   hint: string;
   starterSql?: string;
   starterPython?: string;
+  aiBugScenario?: AiBugScenario;
   validationRule: PracticeAnswerValidationRule;
   solutionSteps: string[];
   referenceAnswer: string;
@@ -190,7 +212,8 @@ export type OpenEndedTaskType =
   | 'chart_defense'
   | 'python_transformation'
   | 'statistical_interpretation'
-  | 'dax_modeling';
+  | 'dax_modeling'
+  | 'ai_workflow_audit';
 
 export interface RubricCriterion {
   id: string;

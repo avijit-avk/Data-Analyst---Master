@@ -1,4 +1,5 @@
 import { LmsLesson, LmsModule } from '../types/academy';
+import { AI_ANALYTICS_LESSONS } from './aiAnalyticsLessons';
 import { PYTHON_LESSONS, STATISTICS_LESSONS } from './pythonAndStatsLessons';
 
 export const LMS_MODULES: LmsModule[] = [
@@ -154,11 +155,31 @@ export const LMS_MODULES: LmsModule[] = [
     labId: 'lab-hr',
     quizId: 'quiz-mod-6',
   },
+  {
+    id: 'mod-ai',
+    order: 9,
+    title: 'AI-Powered Data Analytics & Modern Workflows',
+    subtitle: 'Structured Prompting, SQL/Excel/DAX Copilots, Regex & Verification Guardrails',
+    description:
+      'Use AI tools safely and rigorously as a Data Analyst without external API dependencies: supply schema + grain context, accelerate SQL/Excel/DAX drafting, clean text with test-driven regex, write grounded BLUF memos, and catch silent AI bugs before shipping.',
+    estimatedHours: 8,
+    iconKey: 'ai',
+    prerequisites: ['Modules 1–8 Completed (or core SQL, Excel & BI familiarity)'],
+    objectives: [
+      'Write schema-, grain-, and edge-case-complete prompts that prevent silent business logic hallucinations.',
+      'Accelerate CTE/window SQL generation, dialect translation, and SARGable query optimization.',
+      'Generate range-locked XLOOKUP/SUMIFS formulas, ordered Power Query M steps, and slicer-safe DAX.',
+      'Audit AI outputs for join fan-out, filter leakage, and data privacy compliance before stakeholder delivery.',
+    ],
+    labId: 'lab-ai-bugs',
+    quizId: 'quiz-mod-ai',
+  },
 ];
 
 export const LMS_LESSONS: LmsLesson[] = [
   ...PYTHON_LESSONS,
   ...STATISTICS_LESSONS,
+  ...AI_ANALYTICS_LESSONS,
   // ============================================================
   // MODULE 1: DATA ANALYTICS FOUNDATIONS & BUSINESS THINKING
   // ============================================================

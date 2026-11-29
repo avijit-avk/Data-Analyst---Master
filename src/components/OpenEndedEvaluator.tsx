@@ -32,6 +32,7 @@ const TASK_TYPE_LABELS: Record<OpenEndedTask['taskType'], string> = {
   python_transformation: 'Python Transformation',
   statistical_interpretation: 'Statistical Interpretation',
   dax_modeling: 'DAX & Star Modeling',
+  ai_workflow_audit: 'AI Prompt & SQL Audit',
 };
 
 export function OpenEndedEvaluator({

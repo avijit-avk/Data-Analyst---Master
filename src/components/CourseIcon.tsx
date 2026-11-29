@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Briefcase,
+  Cpu,
   Database,
   FileSpreadsheet,
   FolderKanban,
@@ -33,5 +34,7 @@ export function CourseIcon({ iconKey, className = 'w-5 h-5' }: CourseIconProps) 
       return <FolderKanban className={className} aria-hidden="true" />;
     case 'interview':
       return <MessageSquareText className={className} aria-hidden="true" />;
+    case 'ai':
+      return <Cpu className={className} aria-hidden="true" />;
   }
 }

@@ -103,9 +103,9 @@ export function DashboardHome({ state }: DashboardHomeProps) {
             {greetingHeading}
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Work sequentially across 8 analytical modules (Foundations, Excel, SQL, Python,
-            Statistics, BI/DAX, Case Studies, Interviews), verify queries in browser-local
-            sandboxes, and pass the Portfolio Quality Gate.
+            Work sequentially across {orderedModules.length} analytical modules (Foundations, Excel,
+            SQL, Python, Statistics, BI/DAX, Case Studies, Interviews, AI Workflows), verify queries
+            in browser-local sandboxes, and pass the Portfolio Quality Gate.
           </p>
           <p className="text-xs font-medium text-slate-500 pt-0.5">{primaryPathStep}</p>
         </div>
@@ -144,7 +144,9 @@ export function DashboardHome({ state }: DashboardHomeProps) {
               style={{ width: `${lessonsPct}%` }}
             />
           </div>
-          <p className="text-xs text-slate-500 tabular-nums">{lessonsPct}% of 8 modules</p>
+          <p className="text-xs text-slate-500 tabular-nums">
+            {lessonsPct}% of {orderedModules.length} modules
+          </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
@@ -230,26 +232,30 @@ export function DashboardHome({ state }: DashboardHomeProps) {
             href={`#/module/${m.id}`}
             className="px-2.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium tabular-nums"
           >
-            {m.order}. {m.title.split('&')[0].replace('Data Analytics ', '').replace('Microsoft ', '').trim()}
+            {m.order}.{' '}
+            {m.id === 'mod-ai'
+              ? 'AI Workflows'
+              : m.title.split('&')[0].replace('Data Analytics ', '').replace('Microsoft ', '').trim()}
           </a>
         ))}
         <a
           href="#/portfolio"
           className="px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-medium"
         >
-          9. Portfolio &amp; Career
+          {orderedModules.length + 1}. Portfolio &amp; Career
         </a>
       </nav>
 
-      {/* Sequential 8-Module Curriculum */}
+      {/* Sequential Module Curriculum */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-semibold text-slate-900">
-              Sequential Curriculum Roadmap (8 Modules)
+              Sequential Curriculum Roadmap ({orderedModules.length} Modules)
             </h2>
             <p className="text-sm text-slate-600">
-              From Business Thinking &amp; Excel through SQL, Python, Statistics, BI, Case Studies, and Interviews.
+              From Business Thinking &amp; Excel through SQL, Python, Statistics, BI, Case Studies,
+              Interviews, and AI Workflows.
             </p>
           </div>
           <a
@@ -460,7 +466,7 @@ export function DashboardHome({ state }: DashboardHomeProps) {
               href="#/lab"
               className="text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
             >
-              <span>Browse All 6 Labs</span>
+              <span>Browse All {LMS_LABS.length} Labs</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
           </div>
@@ -481,7 +487,7 @@ export function DashboardHome({ state }: DashboardHomeProps) {
               >
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-blue-600">
-                    {lab.domain}
+                    {lab.id === 'lab-ai-bugs' ? 'AI Audit · Retail Sales' : lab.domain}
                     {lab.supportsPythonSimulator ? ' · SQL & Python Simulator' : ' · SQL & Formulas'}
                   </p>
                   <h3 className="font-display text-base font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">

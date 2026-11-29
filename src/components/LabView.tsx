@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  Bug,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -138,7 +139,7 @@ export function LabView({
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs text-slate-500 tabular-nums">
                     <span className="font-semibold text-blue-600">
-                      {lab.domain}
+                      {lab.id === 'lab-ai-bugs' ? 'AI Audit · Retail Sales' : lab.domain}
                       {lab.supportsPythonSimulator ? ' · SQL + Python Sim' : ' · SQL Sandbox'}
                     </span>
                     <span>
@@ -219,6 +220,8 @@ export function LabView({
         return 'Python Challenge';
       case 'statistics':
         return 'Statistics Challenge';
+      case 'ai-bug':
+        return 'Spot & Fix AI Bug';
       default:
         return 'Metric Analysis';
     }
@@ -255,7 +258,7 @@ export function LabView({
                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
-                {lab.domain}
+                {lab.id === 'lab-ai-bugs' ? 'AI Audit Lab' : lab.domain}
               </a>
             );
           })}
@@ -755,19 +758,68 @@ export function LabView({
 
                 <p className="text-sm text-slate-700 leading-relaxed">{ex.prompt}</p>
 
+                {ex.aiBugScenario && (
+                  <div className="border border-amber-200 bg-amber-50/50 rounded-xl p-4 space-y-3 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                        <Bug className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+                        <span>
+                          {ex.aiBugScenario.buggyArtifactLabel} · {ex.aiBugScenario.aiToolType}
+                        </span>
+                      </div>
+                      {ex.aiBugScenario.aiToolType === 'SQL' && ex.starterSql && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSandboxMode('sql');
+                            setSqlText(ex.starterSql!);
+                            handleRunSql(ex.starterSql!);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-amber-900 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg cursor-pointer"
+                        >
+                          <Play className="w-3 h-3" aria-hidden="true" />
+                          <span>Load Buggy SQL into Sandbox</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <p className="text-xs text-slate-700">
+                      <span className="font-semibold text-slate-900">Prompt given to AI: </span>
+                      {ex.aiBugScenario.aiAssistantPrompt}
+                    </p>
+
+                    <pre className="font-mono text-xs bg-slate-950 text-slate-100 rounded-lg p-3.5 overflow-x-auto leading-relaxed whitespace-pre-wrap break-words">
+                      <code>{ex.aiBugScenario.buggyArtifactCode}</code>
+                    </pre>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                      <div className="bg-white border border-amber-200 rounded-lg p-2.5 text-slate-700">
+                        <span className="font-semibold text-amber-900">Observed Symptom: </span>
+                        {ex.aiBugScenario.observedSymptom}
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
+                        <span className="font-semibold text-slate-900">Schema / Context: </span>
+                        {ex.aiBugScenario.sampleContext}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <label htmlFor={`ex-input-${ex.id}`} className="sr-only">
                     Answer for {ex.title}
                   </label>
                   <textarea
                     id={`ex-input-${ex.id}`}
-                    rows={2}
+                    rows={3}
                     value={answer}
                     onChange={(e) => onUpdateAnswer(ex.id, e.target.value)}
                     placeholder={
                       ex.kind === 'formula'
                         ? 'Enter your Excel or DAX formula (and result if requested)...'
-                        : 'Enter your metric values, Python/SQL finding, or analytical interpretation...'
+                        : ex.kind === 'ai-bug'
+                          ? 'Describe the AI bugs you spotted, provide your fixed SQL/formula/DAX, and include verified totals if requested...'
+                          : 'Enter your metric values, Python/SQL finding, or analytical interpretation...'
                     }
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus:outline-none"
                   />

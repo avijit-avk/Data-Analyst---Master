@@ -3,8 +3,10 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   FlaskConical,
   HelpCircle,
   Lightbulb,
@@ -45,12 +47,14 @@ export function LessonView({
   const [showExerciseSolution, setShowExerciseSolution] = useState(false);
   const [simCode, setSimCode] = useState('');
   const [simResult, setSimResult] = useState<PythonSimulationResponse | null>(null);
+  const [copiedSyntaxIdx, setCopiedSyntaxIdx] = useState<number | null>(null);
 
   useEffect(() => {
     setShowExerciseHint(false);
     setShowExerciseSolution(false);
     setSimCode(lesson?.guidedExercise?.starterCode ?? '');
     setSimResult(null);
+    setCopiedSyntaxIdx(null);
   }, [lessonId]);
 
   if (!lesson) {
@@ -83,6 +87,26 @@ export function LessonView({
   const handleRunLessonSimulator = () => {
     const tables = EMBEDDED_DATASETS.flatMap((d) => d.tables);
     setSimResult(simulatePythonCode(simCode, tables));
+  };
+
+  const handleCopySyntax = async (idx: number, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'absolute';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setCopiedSyntaxIdx(idx);
+    window.setTimeout(() => {
+      setCopiedSyntaxIdx((curr) => (curr === idx ? null : curr));
+    }, 1800);
   };
 
   return (
@@ -232,23 +256,92 @@ export function LessonView({
             </div>
           </section>
 
-          {/* 2. Syntax / Formula / Query Reference */}
+          {/* 2. Syntax / Formula / Query / Prompt Reference */}
           <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
             <h2 className="font-display text-lg font-semibold text-slate-900">
-              2. Syntax &amp; Formula Reference
+              2. Syntax, Prompt &amp; Formula Reference
             </h2>
             <div className="space-y-4">
-              {lesson.syntaxReference.map((item, idx) => (
-                <div key={idx} className="space-y-1.5">
-                  <p className="text-sm font-semibold text-slate-900">{item.label}</p>
-                  <pre className="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 rounded-lg p-3.5 overflow-x-auto leading-relaxed">
-                    <code>{item.syntax}</code>
-                  </pre>
-                  <p className="text-xs sm:text-sm text-slate-600">{item.usage}</p>
-                </div>
-              ))}
+              {lesson.syntaxReference.map((item, idx) => {
+                const isCopied = copiedSyntaxIdx === idx;
+                return (
+                  <div key={idx} className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-slate-900">{item.label}</p>
+                      <button
+                        type="button"
+                        onClick={() => handleCopySyntax(idx, item.syntax)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer ${
+                          isCopied
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="w-3 h-3" aria-hidden="true" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" aria-hidden="true" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 rounded-lg p-3.5 overflow-x-auto leading-relaxed whitespace-pre-wrap break-words">
+                      <code>{item.syntax}</code>
+                    </pre>
+                    <p className="text-xs sm:text-sm text-slate-600">{item.usage}</p>
+                  </div>
+                );
+              })}
             </div>
           </section>
+
+          {/* Optional Before / After Prompt & Code Comparisons */}
+          {lesson.beforeAfterExamples && lesson.beforeAfterExamples.length > 0 && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+              <h2 className="font-display text-lg font-semibold text-slate-900">
+                Before &amp; After Prompt / Workflow Comparison
+              </h2>
+              <div className="space-y-6">
+                {lesson.beforeAfterExamples.map((ex, idx) => (
+                  <div key={idx} className="space-y-3">
+                    <p className="text-sm font-semibold text-slate-800">{ex.label}</p>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="border border-amber-200 bg-amber-50/50 rounded-xl p-4 space-y-2.5 min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+                          {ex.weakTitle}
+                        </p>
+                        <pre className="font-mono text-xs bg-white border border-amber-200 text-slate-800 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
+                          <code>{ex.weakContent}</code>
+                        </pre>
+                        <p className="text-xs text-amber-950 leading-relaxed">
+                          <span className="font-semibold">Why it fails: </span>
+                          {ex.weakIssue}
+                        </p>
+                      </div>
+
+                      <div className="border border-emerald-200 bg-emerald-50/50 rounded-xl p-4 space-y-2.5 min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                          {ex.strongTitle}
+                        </p>
+                        <pre className="font-mono text-xs bg-slate-900 text-slate-100 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
+                          <code>{ex.strongContent}</code>
+                        </pre>
+                        <p className="text-xs text-emerald-950 leading-relaxed">
+                          <span className="font-semibold">Why it works: </span>
+                          {ex.strongWhyItWorks}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* 3. Worked Step-by-Step Example */}
           <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
