@@ -7,11 +7,13 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  FileCheck2,
   FlaskConical,
   HelpCircle,
   Lightbulb,
   NotebookPen,
   Play,
+  ShieldCheck,
   Terminal,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -48,6 +50,8 @@ export function LessonView({
   const [simCode, setSimCode] = useState('');
   const [simResult, setSimResult] = useState<PythonSimulationResponse | null>(null);
   const [copiedSyntaxIdx, setCopiedSyntaxIdx] = useState<number | null>(null);
+  const [copiedBluf, setCopiedBluf] = useState(false);
+  const [checkedPrivacyItems, setCheckedPrivacyItems] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     setShowExerciseHint(false);
@@ -55,6 +59,8 @@ export function LessonView({
     setSimCode(lesson?.guidedExercise?.starterCode ?? '');
     setSimResult(null);
     setCopiedSyntaxIdx(null);
+    setCopiedBluf(false);
+    setCheckedPrivacyItems({});
   }, [lessonId]);
 
   if (!lesson) {
@@ -106,6 +112,26 @@ export function LessonView({
     setCopiedSyntaxIdx(idx);
     window.setTimeout(() => {
       setCopiedSyntaxIdx((curr) => (curr === idx ? null : curr));
+    }, 1800);
+  };
+
+  const handleCopyBluf = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'absolute';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setCopiedBluf(true);
+    window.setTimeout(() => {
+      setCopiedBluf(false);
     }, 1800);
   };
 
@@ -219,7 +245,7 @@ export function LessonView({
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
                 {lesson.title}
               </h1>
@@ -228,6 +254,12 @@ export function LessonView({
                 <p className="text-xs sm:text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
                   <span className="font-semibold text-blue-700">Learning Objective: </span>
                   {lesson.learningObjective}
+                </p>
+              )}
+              {lesson.whyItMatters && (
+                <p className="text-xs sm:text-sm text-slate-700 bg-blue-50/60 border border-blue-200 rounded-lg px-3.5 py-2.5">
+                  <span className="font-semibold text-blue-900">Why It Matters for Data Analysts: </span>
+                  {lesson.whyItMatters}
                 </p>
               )}
             </div>
@@ -255,6 +287,25 @@ export function LessonView({
               ))}
             </div>
           </section>
+
+          {/* Practical Analyst Workflow */}
+          {lesson.practicalWorkflow && lesson.practicalWorkflow.length > 0 && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
+              <h2 className="font-display text-lg font-semibold text-slate-900">
+                Practical Analyst Workflow
+              </h2>
+              <ol className="space-y-2 text-sm text-slate-700">
+                {lesson.practicalWorkflow.map((step, idx) => (
+                  <li
+                    key={idx}
+                    className="bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 leading-relaxed"
+                  >
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           {/* 2. Syntax / Formula / Query / Prompt Reference */}
           <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
@@ -343,6 +394,376 @@ export function LessonView({
             </section>
           )}
 
+          {/* SQL AI Audit Examples (10 Real Failure Modes & Fixes) */}
+          {lesson.sqlAuditExamples && lesson.sqlAuditExamples.length > 0 && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+              <div className="space-y-1">
+                <h2 className="font-display text-lg font-semibold text-slate-900">
+                  SQL AI Audit Cases ({lesson.sqlAuditExamples.length} Real Failure Modes &amp; Fixes)
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Every case documents dataset grain, keys, exclusions, metric formula, tie-out expectation, why the AI query fails (even when syntactically valid), and how to verify the fix.
+                </p>
+              </div>
+              <div className="space-y-6">
+                {lesson.sqlAuditExamples.map((ex, idx) => (
+                  <article
+                    key={idx}
+                    className="border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3.5 min-w-0"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-display text-base font-semibold text-slate-900">
+                        {ex.title}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                          {ex.failureCategory}
+                        </span>
+                        {ex.isSyntacticallyValidBug && (
+                          <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+                            Runs Cleanly · Analytically Wrong
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs bg-slate-50 border border-slate-200 rounded-lg p-3">
+                      <p className="text-slate-700"><span className="font-semibold text-slate-900">Grain: </span>{ex.tableGrain}</p>
+                      <p className="text-slate-700"><span className="font-semibold text-slate-900">PK / FK: </span>{ex.primaryKey} · {ex.foreignKey}</p>
+                      <p className="text-slate-700"><span className="font-semibold text-slate-900">Required Filters: </span>{ex.requiredFilters}</p>
+                      <p className="text-slate-700"><span className="font-semibold text-slate-900">Excluded: </span>{ex.excludedStatuses}</p>
+                      <p className="text-slate-700"><span className="font-semibold text-slate-900">Metric Formula: </span>{ex.metricFormula}</p>
+                      <p className="text-slate-700"><span className="font-semibold text-slate-900">Expected Tie-Out: </span>{ex.expectedTieOut}</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-3.5 space-y-2 min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+                          Buggy AI-Generated SQL
+                        </p>
+                        <pre className="font-mono text-xs bg-white border border-amber-200 text-slate-800 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
+                          <code>{ex.aiGeneratedQuery}</code>
+                        </pre>
+                        <p className="text-xs text-amber-950 leading-relaxed">
+                          <span className="font-semibold">Why it fails: </span>
+                          {ex.whyWrong}
+                        </p>
+                      </div>
+
+                      <div className="border border-emerald-200 bg-emerald-50/40 rounded-xl p-3.5 space-y-2 min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                          Corrected &amp; Audited SQL
+                        </p>
+                        <pre className="font-mono text-xs bg-slate-900 text-slate-100 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
+                          <code>{ex.correctedQuery}</code>
+                        </pre>
+                        <p className="text-xs text-emerald-950 leading-relaxed">
+                          <span className="font-semibold">How to verify: </span>
+                          {ex.howToVerify}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                      <span className="font-semibold text-slate-900">Business Impact: </span>
+                      {ex.businessImpact}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Excel & Power Query Audit Examples */}
+          {lesson.excelFormulaExamples && lesson.excelFormulaExamples.length > 0 && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+              <h2 className="font-display text-lg font-semibold text-slate-900">
+                Excel &amp; Power Query AI Audit Cases
+              </h2>
+              <div className="space-y-5">
+                {lesson.excelFormulaExamples.map((ex, idx) => (
+                  <article
+                    key={idx}
+                    className="border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3 min-w-0"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-display text-base font-semibold text-slate-900">
+                        {ex.title}
+                      </h3>
+                      <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded">
+                        {ex.conceptsCovered}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-3.5 space-y-2 min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+                          Brittle AI Formula / Step
+                        </p>
+                        <pre className="font-mono text-xs bg-white border border-amber-200 text-slate-800 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
+                          <code>{ex.buggyFormula}</code>
+                        </pre>
+                        <p className="text-xs text-amber-950 leading-relaxed">
+                          <span className="font-semibold">Why it breaks: </span>
+                          {ex.whyItFails}
+                        </p>
+                      </div>
+
+                      <div className="border border-emerald-200 bg-emerald-50/40 rounded-xl p-3.5 space-y-2 min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                          Production-Safe Fix
+                        </p>
+                        <pre className="font-mono text-xs bg-slate-900 text-slate-100 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
+                          <code>{ex.correctedFormula}</code>
+                        </pre>
+                        <p className="text-xs text-emerald-950 leading-relaxed">
+                          <span className="font-semibold">Sample Row: </span>
+                          {ex.exampleRow} → <span className="font-semibold">{ex.expectedOutput}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                      <span className="font-semibold text-slate-900">Edge Case Guardrail: </span>
+                      {ex.edgeCase}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* NULL vs Zero Semantics Guide */}
+          {lesson.nullSemanticsGuide && lesson.nullSemanticsGuide.length > 0 && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
+              <div className="space-y-1">
+                <h2 className="font-display text-lg font-semibold text-slate-900">
+                  Distinguishing True Zero vs Missing vs Not-Applicable vs Pending
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Never coerce blank, &quot;N/A&quot;, or pending records to 0 blindly in Excel, SQL, or Power Query.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {lesson.nullSemanticsGuide.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5 text-xs sm:text-sm"
+                  >
+                    <p className="font-display font-semibold text-slate-900">{item.category}</p>
+                    <p className="text-slate-700">{item.meaning}</p>
+                    <p className="text-slate-600">
+                      <span className="font-semibold text-slate-800">Example: </span>
+                      {item.example}
+                    </p>
+                    <p className="text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                      <span className="font-semibold">Handling Rule: </span>
+                      {item.handlingRule}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Power BI DAX Audit Examples */}
+          {lesson.daxAuditExamples && lesson.daxAuditExamples.length > 0 && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+              <div className="space-y-2">
+                <h2 className="font-display text-lg font-semibold text-slate-900">
+                  Power BI &amp; DAX Filter-Context Audit Cases
+                </h2>
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-950">
+                  <span className="font-semibold">Critical DAX Slicer Warning: </span>
+                  Using <code className="font-mono">ALL(FactTable)</code> wipes out valid report filters including <span className="font-semibold">Segment, Region, Date, Channel, and Customer type</span>. Use <code className="font-mono">ALLSELECTED</code> or targeted <code className="font-mono">REMOVEFILTERS</code> instead.
+                </div>
+              </div>
+
+              <div className="space-y-5">
+                {lesson.daxAuditExamples.map((ex, idx) => (
+                  <article
+                    key={idx}
+                    className="border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3 min-w-0"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-display text-base font-semibold text-slate-900">
+                        {ex.title}
+                      </h3>
+                      <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded">
+                        {ex.conceptsCovered}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-3.5 space-y-2 min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+                          Buggy AI DAX Measure
+                        </p>
+                        <pre className="font-mono text-xs bg-white border border-amber-200 text-slate-800 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
+                          <code>{ex.aiGeneratedMeasure}</code>
+                        </pre>
+                        <p className="text-xs text-amber-950">
+                          <span className="font-semibold">Context Removed: </span>
+                          {ex.contextAccidentallyRemoved}
+                        </p>
+                        <p className="text-xs text-amber-950">
+                          <span className="font-semibold">Why Misleading: </span>
+                          {ex.whyMisleading}
+                        </p>
+                      </div>
+
+                      <div className="border border-emerald-200 bg-emerald-50/40 rounded-xl p-3.5 space-y-2 min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                          Corrected Slicer-Safe DAX
+                        </p>
+                        <pre className="font-mono text-xs bg-slate-900 text-slate-100 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
+                          <code>{ex.correctedMeasure}</code>
+                        </pre>
+                        <p className="text-xs text-emerald-950">
+                          <span className="font-semibold">Slicer Test: </span>
+                          {ex.howToTestWithSlicers}
+                        </p>
+                        <p className="text-xs text-emerald-950 font-medium">
+                          <span className="font-semibold">Expected Result: </span>
+                          {ex.expectedResult}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Regex Positive, Negative & Boundary Test Cases */}
+          {lesson.regexTestCases && lesson.regexTestCases.length > 0 && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+              <h2 className="font-display text-lg font-semibold text-slate-900">
+                Regex Positive, Negative &amp; Boundary Verification
+              </h2>
+              {lesson.regexTestCases.map((tc, idx) => (
+                <div key={idx} className="space-y-3.5 border border-slate-200 rounded-xl p-4 sm:p-5 min-w-0">
+                  <h3 className="font-display text-base font-semibold text-slate-900">{tc.title}</h3>
+                  <pre className="font-mono text-xs bg-slate-900 text-slate-100 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
+                    <code>{tc.pattern}</code>
+                  </pre>
+                  <p className="text-xs sm:text-sm text-slate-700">{tc.boundaryNote}</p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+                      <p className="font-semibold text-emerald-900 uppercase tracking-wide">
+                        MUST MATCH (True Positives)
+                      </p>
+                      <ul className="space-y-1.5">
+                        {tc.mustMatch.map((m, i) => (
+                          <li key={i} className="bg-white border border-emerald-200 rounded px-2.5 py-1.5 font-mono">
+                            &quot;{m.input}&quot; → <span className="font-semibold text-emerald-800">&quot;{m.expected}&quot;</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-3.5 space-y-2">
+                      <p className="font-semibold text-amber-900 uppercase tracking-wide">
+                        MUST NOT MATCH (Adversarial Near-Misses)
+                      </p>
+                      <ul className="space-y-1.5">
+                        {tc.mustNotMatch.map((m, i) => (
+                          <li key={i} className="bg-white border border-amber-200 rounded px-2.5 py-1.5">
+                            <span className="font-mono font-semibold text-amber-950">&quot;{m.input}&quot;</span>
+                            <span className="text-slate-600"> — {m.reason}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2.5">
+                    <span className="font-semibold">Warning: </span>
+                    {tc.warning}
+                  </p>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {/* 7-Part BLUF Executive Memo Template */}
+          {lesson.blufTemplate && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-semibold text-slate-900">
+                  Copyable 7-Part BLUF Executive Memo Template
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => handleCopyBluf(lesson.blufTemplate!)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                    copiedBluf
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {copiedBluf ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Copied BLUF Template</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Copy Template</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <pre className="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 rounded-xl p-4 overflow-x-auto leading-relaxed">
+                <code>{lesson.blufTemplate}</code>
+              </pre>
+            </section>
+          )}
+
+          {/* 8-Item Privacy Pre-Prompt Checklist */}
+          {lesson.privacyChecklist && lesson.privacyChecklist.length > 0 && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-blue-600" aria-hidden="true" />
+                <h2 className="font-display text-lg font-semibold text-slate-900">
+                  Pre-Prompt Data Privacy Checklist
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {lesson.privacyChecklist.map((item, idx) => {
+                  const labelText = item.replace(/^\[ \]\s*/, '');
+                  const isTicked = Boolean(checkedPrivacyItems[idx]);
+                  return (
+                    <label
+                      key={idx}
+                      className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs sm:text-sm cursor-pointer transition-colors ${
+                        isTicked
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                          : 'bg-slate-50 border-slate-200 text-slate-800'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isTicked}
+                        onChange={() =>
+                          setCheckedPrivacyItems((prev) => ({
+                            ...prev,
+                            [idx]: !prev[idx],
+                          }))
+                        }
+                        className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                      />
+                      <span className="font-mono text-xs">{item}</span>
+                      <span className="sr-only">{labelText}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {/* 3. Worked Step-by-Step Example */}
           <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
             <div className="space-y-1.5">
@@ -399,9 +820,69 @@ export function LessonView({
                 )}
               </div>
 
-              <p className="text-sm text-slate-700 leading-relaxed">
+              <p className="text-sm text-slate-800 leading-relaxed">
                 {lesson.guidedExercise.prompt}
               </p>
+
+              {(lesson.guidedExercise.expectedFormat ||
+                lesson.guidedExercise.recommendedLength ||
+                (lesson.guidedExercise.requiredConcepts && lesson.guidedExercise.requiredConcepts.length > 0) ||
+                (lesson.guidedExercise.evaluationCriteria && lesson.guidedExercise.evaluationCriteria.length > 0) ||
+                (lesson.guidedExercise.commonMistakes && lesson.guidedExercise.commonMistakes.length > 0)) && (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-xs text-slate-700">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {lesson.guidedExercise.expectedFormat && (
+                      <p>
+                        <span className="font-semibold text-slate-900">Expected Format: </span>
+                        {lesson.guidedExercise.expectedFormat}
+                      </p>
+                    )}
+                    {lesson.guidedExercise.recommendedLength && (
+                      <p>
+                        <span className="font-semibold text-slate-900">Recommended Length: </span>
+                        {lesson.guidedExercise.recommendedLength}
+                      </p>
+                    )}
+                  </div>
+
+                  {lesson.guidedExercise.requiredConcepts &&
+                    lesson.guidedExercise.requiredConcepts.length > 0 && (
+                      <div>
+                        <p className="font-semibold text-slate-900 mb-1">Required Concepts:</p>
+                        <ul className="list-disc list-inside space-y-0.5">
+                          {lesson.guidedExercise.requiredConcepts.map((c, i) => (
+                            <li key={i}>{c}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {lesson.guidedExercise.evaluationCriteria &&
+                      lesson.guidedExercise.evaluationCriteria.length > 0 && (
+                        <div>
+                          <p className="font-semibold text-emerald-900 mb-1">Evaluation Criteria:</p>
+                          <ul className="list-disc list-inside space-y-0.5 text-emerald-900">
+                            {lesson.guidedExercise.evaluationCriteria.map((c, i) => (
+                              <li key={i}>{c}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    {lesson.guidedExercise.commonMistakes &&
+                      lesson.guidedExercise.commonMistakes.length > 0 && (
+                        <div>
+                          <p className="font-semibold text-amber-900 mb-1">Common Mistakes to Avoid:</p>
+                          <ul className="list-disc list-inside space-y-0.5 text-amber-900">
+                            {lesson.guidedExercise.commonMistakes.map((c, i) => (
+                              <li key={i}>{c}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                  </div>
+                </div>
+              )}
 
               {lesson.guidedExercise.starterCode && (
                 <div className="border border-slate-200 rounded-xl overflow-hidden">
@@ -590,6 +1071,41 @@ export function LessonView({
             </section>
           )}
 
+          {/* Verification Checklist & Privacy Guidance */}
+          {((lesson.verificationChecklist && lesson.verificationChecklist.length > 0) ||
+            lesson.privacyGuidance) && (
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
+              {lesson.verificationChecklist && lesson.verificationChecklist.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <FileCheck2 className="w-5 h-5 text-emerald-700" aria-hidden="true" />
+                    <h2 className="font-display text-lg font-semibold text-slate-900">
+                      Verification Checklist
+                    </h2>
+                  </div>
+                  <ul className="space-y-2 text-sm text-slate-700">
+                    {lesson.verificationChecklist.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {lesson.privacyGuidance && (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1 text-xs sm:text-sm text-slate-700">
+                  <p className="font-semibold text-slate-900 inline-flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-blue-600" aria-hidden="true" />
+                    <span>Privacy &amp; Data-Safety Guidance</span>
+                  </p>
+                  <p className="leading-relaxed">{lesson.privacyGuidance}</p>
+                </div>
+              )}
+            </section>
+          )}
+
           {/* 5. Summary Cheat Sheet */}
           <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-3">
             <h2 className="font-display text-lg font-semibold text-slate-900">
@@ -604,6 +1120,32 @@ export function LessonView({
               ))}
             </ul>
           </section>
+
+          {/* Interview & Job-Readiness Takeaways */}
+          {(lesson.interviewTakeaway || lesson.jobReadinessTakeaway) && (
+            <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {lesson.interviewTakeaway && (
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+                    Interview Takeaway
+                  </p>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    {lesson.interviewTakeaway}
+                  </p>
+                </div>
+              )}
+              {lesson.jobReadinessTakeaway && (
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                    Job-Readiness Takeaway
+                  </p>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    {lesson.jobReadinessTakeaway}
+                  </p>
+                </div>
+              )}
+            </section>
+          )}
 
           {/* Personal Lesson Notes */}
           <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-3">

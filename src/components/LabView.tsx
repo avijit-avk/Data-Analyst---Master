@@ -783,6 +783,23 @@ export function LabView({
                       )}
                     </div>
 
+                    {(ex.aiBugScenario.businessScenario || ex.aiBugScenario.datasetGrain) && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                        {ex.aiBugScenario.businessScenario && (
+                          <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
+                            <span className="font-semibold text-slate-900">Business Scenario: </span>
+                            {ex.aiBugScenario.businessScenario}
+                          </div>
+                        )}
+                        {ex.aiBugScenario.datasetGrain && (
+                          <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700">
+                            <span className="font-semibold text-slate-900">Dataset Grain: </span>
+                            {ex.aiBugScenario.datasetGrain}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     <p className="text-xs text-slate-700">
                       <span className="font-semibold text-slate-900">Prompt given to AI: </span>
                       {ex.aiBugScenario.aiAssistantPrompt}
@@ -802,6 +819,42 @@ export function LabView({
                         {ex.aiBugScenario.sampleContext}
                       </div>
                     </div>
+
+                    {(ex.aiBugScenario.requiredLearnerOutput ||
+                      (ex.aiBugScenario.expectedConcepts && ex.aiBugScenario.expectedConcepts.length > 0) ||
+                      ex.aiBugScenario.verificationMethod ||
+                      ex.aiBugScenario.businessImpact) && (
+                      <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2 text-xs text-slate-700">
+                        {ex.aiBugScenario.requiredLearnerOutput && (
+                          <p>
+                            <span className="font-semibold text-slate-900">Required Deliverable: </span>
+                            {ex.aiBugScenario.requiredLearnerOutput}
+                          </p>
+                        )}
+                        {ex.aiBugScenario.expectedConcepts && ex.aiBugScenario.expectedConcepts.length > 0 && (
+                          <div>
+                            <p className="font-semibold text-slate-900">Concepts to Address:</p>
+                            <ul className="list-disc list-inside space-y-0.5 mt-0.5">
+                              {ex.aiBugScenario.expectedConcepts.map((c, idx) => (
+                                <li key={idx}>{c}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {ex.aiBugScenario.verificationMethod && (
+                          <p>
+                            <span className="font-semibold text-emerald-900">How to Verify Fix: </span>
+                            {ex.aiBugScenario.verificationMethod}
+                          </p>
+                        )}
+                        {ex.aiBugScenario.businessImpact && (
+                          <p>
+                            <span className="font-semibold text-amber-900">Business Impact if Unfixed: </span>
+                            {ex.aiBugScenario.businessImpact}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 

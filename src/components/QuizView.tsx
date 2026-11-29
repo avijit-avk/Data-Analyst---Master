@@ -157,16 +157,27 @@ export function QuizView({ quizId, state, onSubmitQuiz }: QuizViewProps) {
   };
 
   let lastCorrectCount = 0;
+  const missedQuestions = showReview
+    ? quiz.questions.filter((q) => selectedAnswers[q.id] !== q.correctIndex)
+    : [];
   if (showReview) {
-    for (const q of quiz.questions) {
-      if (selectedAnswers[q.id] === q.correctIndex) {
-        lastCorrectCount += 1;
-      }
-    }
+    lastCorrectCount = quiz.questions.length - missedQuestions.length;
   }
   const currentScorePct =
     showReview && totalQuestions > 0 ? Math.round((lastCorrectCount / totalQuestions) * 100) : 0;
   const currentPassed = currentScorePct >= quiz.passingPercent;
+
+  const missedTopics = Array.from(new Set(missedQuestions.map((q) => q.topicTag)));
+  const recommendedLessonsMap = new Map<string, string>();
+  for (const q of missedQuestions) {
+    if (q.recommendedLessonId && q.recommendedLessonTitle) {
+      recommendedLessonsMap.set(q.recommendedLessonId, q.recommendedLessonTitle);
+    }
+  }
+  const recommendedLessons = Array.from(recommendedLessonsMap.entries()).map(([id, title]) => ({
+    id,
+    title,
+  }));
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
@@ -208,39 +219,63 @@ export function QuizView({ quizId, state, onSubmitQuiz }: QuizViewProps) {
       {/* Graded Result Banner */}
       {showReview && (
         <div
-          className={`rounded-2xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+          className={`rounded-2xl border p-5 sm:p-6 space-y-4 ${
             currentPassed
               ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
               : 'bg-amber-50 border-amber-200 text-amber-950'
           }`}
         >
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 font-display text-lg font-bold tabular-nums">
-              {currentPassed ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-700" aria-hidden="true" />
-              ) : (
-                <XCircle className="w-5 h-5 text-amber-700" aria-hidden="true" />
-              )}
-              <span>
-                Score: {currentScorePct}% ({lastCorrectCount} / {totalQuestions} correct) —{' '}
-                {currentPassed ? 'Passed' : `Needs Review (${quiz.passingPercent}% required)`}
-              </span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 font-display text-lg font-bold tabular-nums">
+                {currentPassed ? (
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-amber-700 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  Score: {currentScorePct}% ({lastCorrectCount} / {totalQuestions} correct) —{' '}
+                  {currentPassed ? 'Passed' : `Needs Review (${quiz.passingPercent}% required)`}
+                </span>
+              </div>
+              <p className="text-sm opacity-90">
+                {missedQuestions.length === 0
+                  ? 'Perfect score across every topic. Review the option explanations below to lock in key patterns.'
+                  : currentPassed
+                    ? `Strong analytical reasoning. Improvement summary — focus final review on: ${missedTopics.join(', ')}.`
+                    : `Improvement summary: Revisit ${missedTopics.join(', ')} below before retaking.`}
+              </p>
             </div>
-            <p className="text-sm opacity-90">
-              {currentPassed
-                ? 'Strong analytical reasoning. Review the explanations below or advance to the next module.'
-                : 'Review each explanation below, revisit the module lessons if needed, and retake the quiz anytime.'}
-            </p>
+
+            <button
+              type="button"
+              onClick={handleRetake}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold bg-white border border-slate-300 text-slate-900 hover:bg-slate-50 rounded-xl cursor-pointer shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Retake Assessment</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleRetake}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold bg-white border border-slate-300 text-slate-900 hover:bg-slate-50 rounded-xl cursor-pointer shrink-0"
-          >
-            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Retake Assessment</span>
-          </button>
+          {recommendedLessons.length > 0 && (
+            <div className="pt-3 border-t border-black/10 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide">
+                Recommended Lessons to Revisit
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {recommendedLessons.map((rec) => (
+                  <a
+                    key={rec.id}
+                    href={`#/lesson/${rec.id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 text-slate-900 hover:bg-slate-50 rounded-lg transition-colors"
+                  >
+                    <span>{rec.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -307,23 +342,72 @@ export function QuizView({ quizId, state, onSubmitQuiz }: QuizViewProps) {
                           [q.id]: optIdx,
                         }))
                       }
-                      className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-colors flex items-start gap-3 ${
+                      className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-colors flex items-start justify-between gap-3 ${
                         showReview ? 'cursor-default' : 'cursor-pointer'
                       } ${styleClass}`}
                     >
-                      <span className="font-mono text-xs mt-0.5 shrink-0">
-                        {String.fromCharCode(65 + optIdx)}.
+                      <span className="flex items-start gap-3">
+                        <span className="font-mono text-xs mt-0.5 shrink-0">
+                          {String.fromCharCode(65 + optIdx)}.
+                        </span>
+                        <span>{opt}</span>
                       </span>
-                      <span>{opt}</span>
+
+                      {showReview && (isSelected || isCorrectOpt) && (
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 ${
+                            isCorrectOpt
+                              ? 'bg-emerald-200/80 text-emerald-950'
+                              : 'bg-red-200/80 text-red-950'
+                          }`}
+                        >
+                          {isSelected && isCorrectOpt
+                            ? 'Your Answer · Correct'
+                            : isCorrectOpt
+                              ? 'Correct Answer'
+                              : 'Your Answer'}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
               </div>
 
               {showReview && (
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  <span className="font-semibold text-slate-900">Explanation: </span>
-                  {q.explanation}
+                <div className="space-y-3">
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <span className="font-semibold text-slate-900">Explanation: </span>
+                    {q.explanation}
+                  </div>
+
+                  {q.optionExplanations && q.optionExplanations.length === q.options.length && (
+                    <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200 space-y-1.5 text-xs">
+                      <p className="font-semibold text-slate-900">Why Each Option Works or Fails</p>
+                      <ul className="space-y-1.5">
+                        {q.optionExplanations.map((exp, oIdx) => {
+                          const optIsCorrect = oIdx === q.correctIndex;
+                          const optIsPicked = picked === oIdx;
+                          return (
+                            <li
+                              key={oIdx}
+                              className={`rounded-lg px-2.5 py-1.5 border ${
+                                optIsCorrect
+                                  ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
+                                  : optIsPicked
+                                    ? 'bg-red-50/80 border-red-200 text-red-950'
+                                    : 'bg-white border-slate-200 text-slate-700'
+                              }`}
+                            >
+                              <span className="font-mono font-semibold mr-1.5">
+                                {String.fromCharCode(65 + oIdx)}.
+                              </span>
+                              <span>{exp}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               )}
             </article>

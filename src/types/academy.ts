@@ -46,20 +46,6 @@ export interface LessonPitfall {
   fix: string;
 }
 
-export interface LessonGuidedExercise {
-  prompt: string;
-  hint: string;
-  solution: string;
-  starterCode?: string;
-}
-
-export interface LessonStatisticsFraming {
-  assumptions: string[];
-  justified: string;
-  notJustified: string;
-  decision: string;
-}
-
 export interface LessonBeforeAfterExample {
   label: string;
   weakTitle: string;
@@ -70,6 +56,81 @@ export interface LessonBeforeAfterExample {
   strongWhyItWorks: string;
 }
 
+export interface SqlAuditExample {
+  title: string;
+  failureCategory: string;
+  tableGrain: string;
+  primaryKey: string;
+  foreignKey: string;
+  requiredFilters: string;
+  excludedStatuses: string;
+  metricFormula: string;
+  expectedTieOut: string;
+  isSyntacticallyValidBug?: boolean;
+  aiGeneratedQuery: string;
+  whyWrong: string;
+  correctedQuery: string;
+  howToVerify: string;
+  businessImpact: string;
+}
+
+export interface ExcelFormulaExample {
+  title: string;
+  conceptsCovered: string;
+  buggyFormula: string;
+  whyItFails: string;
+  correctedFormula: string;
+  exampleRow: string;
+  expectedOutput: string;
+  edgeCase: string;
+}
+
+export interface NullSemanticsItem {
+  category: 'True Zero' | 'Missing Value' | 'Not-Applicable Value' | 'Pending / Incomplete Record';
+  meaning: string;
+  example: string;
+  handlingRule: string;
+}
+
+export interface DaxAuditExample {
+  title: string;
+  conceptsCovered: string;
+  aiGeneratedMeasure: string;
+  contextAccidentallyRemoved: string;
+  whyMisleading: string;
+  correctedMeasure: string;
+  howToTestWithSlicers: string;
+  expectedResult: string;
+}
+
+export interface RegexTestCase {
+  title: string;
+  pattern: string;
+  boundaryNote: string;
+  mustMatch: { input: string; expected: string }[];
+  mustNotMatch: { input: string; reason: string }[];
+  warning: string;
+}
+
+export interface LessonGuidedExercise {
+  prompt: string;
+  hint: string;
+  solution: string;
+  starterCode?: string;
+  expectedFormat?: string;
+  recommendedLength?: string;
+  requiredConcepts?: string[];
+  evaluationCriteria?: string[];
+  commonMistakes?: string[];
+}
+
+export interface LessonStatisticsFraming {
+  assumptions: string[];
+  justified: string;
+  notJustified: string;
+  decision: string;
+}
+
 export interface LmsLesson {
   id: string;
   moduleId: string;
@@ -78,9 +139,18 @@ export interface LmsLesson {
   summary: string;
   durationMinutes: number;
   learningObjective?: string;
+  whyItMatters?: string;
   coreConcepts: LessonConceptBlock[];
+  practicalWorkflow?: string[];
   syntaxReference: LessonSyntaxItem[];
   beforeAfterExamples?: LessonBeforeAfterExample[];
+  sqlAuditExamples?: SqlAuditExample[];
+  excelFormulaExamples?: ExcelFormulaExample[];
+  nullSemanticsGuide?: NullSemanticsItem[];
+  daxAuditExamples?: DaxAuditExample[];
+  regexTestCases?: RegexTestCase[];
+  blufTemplate?: string;
+  privacyChecklist?: string[];
   workedExample: {
     scenario: string;
     steps: LessonWorkedStep[];
@@ -88,9 +158,13 @@ export interface LmsLesson {
     outcome: string;
   };
   commonPitfalls: LessonPitfall[];
+  verificationChecklist?: string[];
+  privacyGuidance?: string;
   guidedExercise?: LessonGuidedExercise;
   businessInterpretation?: string;
   statisticalFraming?: LessonStatisticsFraming;
+  interviewTakeaway?: string;
+  jobReadinessTakeaway?: string;
   cheatSheet: string[];
 }
 
@@ -159,11 +233,17 @@ export type LabExerciseKind = 'formula' | 'sql' | 'metric' | 'python' | 'statist
 
 export interface AiBugScenario {
   aiToolType: 'SQL' | 'Excel' | 'Power BI DAX';
+  businessScenario?: string;
+  datasetGrain?: string;
   aiAssistantPrompt: string;
   buggyArtifactLabel: string;
   buggyArtifactCode: string;
   observedSymptom: string;
   sampleContext: string;
+  requiredLearnerOutput?: string;
+  expectedConcepts?: string[];
+  verificationMethod?: string;
+  businessImpact?: string;
 }
 
 export interface LabExercise {
@@ -446,6 +526,9 @@ export interface QuizQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
+  optionExplanations?: string[];
+  recommendedLessonId?: string;
+  recommendedLessonTitle?: string;
 }
 
 export interface LmsQuiz {

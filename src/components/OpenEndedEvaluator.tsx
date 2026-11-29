@@ -74,10 +74,10 @@ export function OpenEndedEvaluator({
           return (
             <article
               key={task.id}
-              className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4"
+              className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4 min-w-0"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
                     <span className="font-semibold text-blue-600 uppercase tracking-wide">
                       {TASK_TYPE_LABELS[task.taskType]}
@@ -111,9 +111,11 @@ export function OpenEndedEvaluator({
                 )}
               </div>
 
-              <p className="text-sm text-slate-800 leading-relaxed">{task.prompt}</p>
+              <p className="text-sm text-slate-800 leading-relaxed break-words [overflow-wrap:anywhere]">
+                {task.prompt}
+              </p>
 
-              <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-700 space-y-1">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-700 space-y-1 break-words [overflow-wrap:anywhere]">
                 <p>
                   <span className="font-semibold text-slate-900">Context / Dataset: </span>
                   {task.contextData}

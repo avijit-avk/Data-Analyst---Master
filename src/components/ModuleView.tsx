@@ -440,10 +440,88 @@ export function ModuleView({
         onSubmitResponse={onSubmitOpenEndedResponse}
         onToggleRubric={onToggleOpenEndedRubric}
         onResetTask={onResetOpenEndedTask}
+        heading={
+          mod.id === 'mod-ai'
+            ? 'AI Audits & Final Job-Readiness Assessment'
+            : undefined
+        }
+        subheading={
+          mod.id === 'mod-ai'
+            ? 'Complete the Banking SQL/Privacy audit and the 8-part End-to-End Retail AI & BLUF capstone evaluated with the 40/25/15/10/10 weighted rubric.'
+            : undefined
+        }
       />
 
-      {/* Module 9 (mod-ai): Built-In Offline Analyst AI Prompt Library */}
-      {mod.id === 'mod-ai' && <AiPromptLibraryPanel />}
+      {/* Module 9 (mod-ai): Built-In Offline Analyst AI Prompt Library + Interview Guidance */}
+      {mod.id === 'mod-ai' && (
+        <>
+          <AiPromptLibraryPanel />
+
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium uppercase tracking-wider text-blue-600">
+                Hiring &amp; Portfolio Readiness
+              </p>
+              <h2 className="font-display text-xl font-semibold text-slate-900">
+                How to Explain Responsible AI Use in a Data Analyst Interview
+              </h2>
+              <p className="text-sm text-slate-600">
+                Hiring managers want analysts who use AI to move faster without delegating analytical judgment, data privacy, or metric verification.
+              </p>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+                Sample Interview Answer (Ready to Adapt)
+              </p>
+              <p className="text-sm text-slate-800 leading-relaxed">
+                &ldquo;I treat AI as a productivity accelerator, never as an unverified source of truth. Before prompting for SQL, Excel formulas, or DAX, I define the schema, row grain, status exclusions, and exact metric formula using anonymized metadata and synthetic rows—never sensitive production data. Afterward, I verify every output as untrusted code: I check join cardinality, filter context, edge cases like NULLs and division by zero, and tie totals back to single-table baselines. I own the final accuracy and business interpretation.&rdquo;
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="font-display text-base font-semibold text-slate-900">
+                5 Interview Questions &amp; Strong Model Answers
+              </h3>
+              <div className="grid grid-cols-1 gap-3">
+                {[
+                  {
+                    q: '1. How do you use AI tools in SQL or Excel without introducing silent reporting errors?',
+                    a: 'Supply table grain, primary/foreign keys, and status rules upfront, then run row-count and grand-total tie-out queries against single-table baselines, inspect join keys for fan-out, and test edge rows (NULLs, Returned/Cancelled records, zero denominators).',
+                  },
+                  {
+                    q: '2. Tell me about a bug AI commonly introduces in SQL or Power BI DAX and how you catch it.',
+                    a: 'AI frequently drops `WHERE status = "Completed"`, introduces many-to-many join fan-out on category/parent tables, or uses `ALL(FactTable)` in DAX—wiping out Segment, Region, and Date slicers. I catch these by reconciling grouped subtotals to base totals and testing measures across live report slicers.',
+                  },
+                  {
+                    q: '3. What data-privacy rules do you follow before pasting context into an AI assistant?',
+                    a: 'Check company AI policy first, strip all PII and sensitive identifiers (names, emails, phones, card/account IDs, employee salaries), never paste credentials or connection strings, and replace real exports with DDL schemas and 2–3 synthetic dummy rows.',
+                  },
+                  {
+                    q: '4. How do you stop AI from exaggerating findings or hallucinating numbers in stakeholder memos?',
+                    a: 'Pass only verified aggregate tables with sample sizes (`n`), prohibit external benchmarks, separate observation from interpretation, enforce explicit limitations, and audit every dollar/percentage line-by-line against query results.',
+                  },
+                  {
+                    q: '5. How do you validate AI-generated regex or data-cleaning code before running it on production tables?',
+                    a: 'Never trust happy-path samples alone. Write adversarial MUST-NOT-MATCH near-miss tests (prefixes, extra digits, wrong delimiters), verify `N/A` and pending `NULL`s are never coerced to `0`, and inspect row counts before and after deduplication.',
+                  },
+                ].map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="border border-slate-200 rounded-xl p-4 space-y-1.5 text-sm"
+                  >
+                    <p className="font-semibold text-slate-900">{item.q}</p>
+                    <p className="text-slate-700 leading-relaxed text-xs sm:text-sm">
+                      <span className="font-semibold text-emerald-800">Strong Answer: </span>
+                      {item.a}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
 
       {/* Module 8 (mod-6): Behavioral Interview Studio + Career/Timed Shortcuts */}
       {mod.id === 'mod-6' && (

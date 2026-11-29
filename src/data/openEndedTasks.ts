@@ -286,9 +286,9 @@ export const OPEN_ENDED_TASKS: OpenEndedTask[] = [
     taskType: 'ai_workflow_audit',
     title: 'Audit & Rewrite a Broken AI Prompt + SQL Query',
     prompt:
-      'A junior analyst pasted this prompt into an AI chat: "Give me customer credit card spend and average credit limit by tier from cc_accounts and credit_card_transactions." The AI returned `SELECT a.card_tier, SUM(a.credit_limit), SUM(t.amount) FROM cc_accounts a JOIN credit_card_transactions t ON a.account_id = t.account_id GROUP BY a.card_tier`. Diagnose TWO analytical bugs in that AI SQL AND write the key constraints you would add to the prompt (plus privacy rule) so it produces verified results.',
+      'A junior analyst pasted this prompt into an AI chat: "Give me customer credit card spend and total credit limit by tier from cardholder_accounts and credit_card_transactions." The AI returned `SELECT a.card_tier, SUM(a.credit_limit), SUM(t.amount) FROM cardholder_accounts a JOIN credit_card_transactions t ON a.account_id = t.account_id GROUP BY a.card_tier`. Diagnose TWO analytical bugs in that AI SQL AND write the key constraints you would add to the prompt (plus privacy rule) so it produces verified results.',
     contextData:
-      'Tables: cc_accounts (1 row = 1 account; PK account_id; credit_limit), credit_card_transactions (many swipes per account; status IN ("Approved","Declined","Flagged")).',
+      'Tables: cardholder_accounts (1 dataset row = 1 account; PK account_id; credit_limit), credit_card_transactions (1 dataset row = 1 transaction, many per account; status IN ("Approved","Declined","Flagged")).',
     datasetId: 'ds-banking',
     requiredResponseFormat:
       '3 labeled parts: (1) Two SQL Bugs Found, (2) Prompt Constraints Added (Schema/Grain/Exclusions), (3) Privacy Rule.',
@@ -306,9 +306,43 @@ export const OPEN_ENDED_TASKS: OpenEndedTask[] = [
         'Cover (1) join fan-out on credit_limit, (2) missing status = "Approved" filter, (3) prompt constraints (grain/CTE pre-aggregation), and (4) privacy/anonymization rule.',
     },
     referenceAnswer:
-      '1) Two AI SQL Bugs: (a) Join fan-out duplicates `a.credit_limit` across every transaction swipe for an account; (b) Missing `WHERE t.status = "Approved"` leaks Declined and Flagged transactions into spend.\n2) Prompt Constraints Added: Specify table grain (1 row = 1 account vs many transactions), require pre-aggregating transactions by `account_id` in a CTE before joining to `cc_accounts`, require `WHERE status = "Approved"`, and request a single-table grand total tie-out.\n3) Privacy Rule: Share only schema/grain metadata and synthetic dummy rows—never real customer names, card IDs, or production balances.',
+      '1) Two AI SQL Bugs: (a) Join fan-out duplicates `a.credit_limit` across every transaction swipe for an account; (b) Missing `WHERE t.status = "Approved"` leaks Declined ($2,160) and Flagged ($2,990) transactions into spend.\n2) Prompt Constraints Added: Specify table grain (1 row = 1 account vs 1 row = 1 transaction), require pre-aggregating Approved transactions by `account_id` in a CTE before joining to `cardholder_accounts`, require `WHERE status = "Approved"`, and tie out to $4,665 Approved spend and $87,000 credit limit.\n3) Privacy Rule: Share only schema/grain metadata and synthetic dummy rows—never real customer names, card/account IDs, or production balances.',
     explanation:
       'Effective AI-assisted analytics pairs precise schema/grain prompting with fan-out/status audits and strict zero-PII data hygiene.',
+  },
+  {
+    id: 'oe-ai-capstone',
+    moduleId: 'mod-ai',
+    taskType: 'ai_workflow_audit',
+    title: 'Final AI Job-Readiness Assessment: End-to-End Retail AI Audit & BLUF Deliverable',
+    prompt:
+      'Vague Stakeholder Request: "Check retail category sales and Enterprise share, and tell me if we should cut discounts." You receive: (A) AI SQL: `SELECT p.category, COUNT(*), SUM(o.quantity * p.unit_price * (1 - o.discount_pct)) FROM retail_products p JOIN retail_orders o ON p.product_id = o.product_id JOIN retail_products p2 ON p.category = p2.category GROUP BY p.category`; (B) AI Excel: `=VLOOKUP(C2, Products!A2:E7, 4)` & `=(E2*(1-F2)-G2)/(E2*(1-F2))`; (C) AI DAX: `[Completed Net Revenue] / CALCULATE(SUMX(retail_orders, retail_orders[quantity]*RELATED(retail_products[unit_price])*(1-retail_orders[discount_pct])), ALL(retail_orders))`. Deliver ALL 8 items: (1) Analytical bugs across SQL/Excel/DAX, (2) Rewritten RCSCV prompt, (3) Corrected SQL, (4) Corrected Excel formulas, (5) Corrected DAX measure, (6) Grounded BLUF recommendation from the KPI summary, (7) Verification checks, (8) Privacy risks.',
+    contextData:
+      'Retail Dataset: `retail_orders` (18 rows: 15 Completed, 2 Returned, 1 Cancelled; 1 row = 1 single-SKU order), `retail_products` (6 SKUs across 4 categories; 2 SKUs each in Hardware/Accessories), `retail_customers` (10 customers across Enterprise/SMB/Consumer). Verified KPI Summary (n=15 Completed orders): Total Completed net revenue = $5,340; Gross Profit = $2,282 (42.7% margin); Hardware = $2,330 / $900 profit (38.6% margin); Accessories = $1,728 / $864 (50.0%); Audio = $1,152 / $448 (39.0%); Workspace = $130 / $70 (53.8%); Enterprise Completed net revenue = $2,430 (Hardware $1,380 = 56.8%).',
+    datasetId: 'ds-retail',
+    requiredResponseFormat:
+      '8 concise labeled sections (1. Bugs, 2. Prompt Rewrite, 3. Corrected SQL, 4. Corrected Excel, 5. Corrected DAX, 6. Grounded BLUF, 7. Verification Checks, 8. Privacy Risks).',
+    recommendedLength: '12–20 lines covering all 8 required sections',
+    hint: 'Fix the p2 join fan-out + missing Completed filter in SQL; add $ locks, exact match (XLOOKUP/FALSE), and IFERROR in Excel; use ALLSELECTED(retail_products[category]), [Completed Net Revenue], and DIVIDE() in DAX; cite ONLY verified numbers ($5,340, $2,330, 38.6%, n=15) in BLUF; and note zero PII/real customer records in external prompts.',
+    rubric: OPEN_ENDED_DEFAULT_RUBRIC,
+    validationRule: {
+      requiredKeywordGroups: [
+        ['fan-out', 'fan out', 'p2', 'self-join', 'returned', 'cancelled'],
+        ['completed'],
+        ['xlookup', 'false', '$', 'iferror'],
+        ['allselected', 'divide'],
+        ['5,340', '5340', '2,330', '2330'],
+        ['limitation', 'sample', 'n=15', 'n = 15', 'guardrail', 'next'],
+        ['tie-out', 'tie out', 'reconcil', 'slicer', 'verify'],
+        ['pii', 'privacy', 'anonym', 'synthetic', 'customer_name'],
+      ],
+      nudge:
+        'Ensure all 8 parts are covered: (1) SQL/Excel/DAX bugs, (2) schema/grain prompt rewrite, (3) Completed-only SQL without p2 join, (4) locked exact XLOOKUP + IFERROR Excel, (5) ALLSELECTED + DIVIDE DAX, (6) grounded BLUF with verified totals ($5,340/$2,330) + limitation, (7) tie-out/slicer verification checks, and (8) privacy/no-PII rule.',
+    },
+    referenceAnswer:
+      '1) Bugs: SQL has `p2` category self-join fan-out + leaks Returned/Cancelled orders; Excel VLOOKUP lacks `$` locks + exact match (`FALSE`) and margin divides without `IFERROR`; DAX `ALL(retail_orders)` wipes out Segment/Region/Date/Channel slicers, omits `Completed` in denominator, and uses unsafe `/`.\\n2) Prompt Rewrite: Specify `retail_orders` (1 row = 1 order line), `retail_products` (1 row = 1 SKU), `retail_customers` (1 row = 1 customer), include ONLY `status = "Completed"`, net revenue = `quantity * unit_price * (1 - discount_pct)`, and require a grand-total tie-out.\\n3) Corrected SQL: `SELECT p.category, COUNT(*) AS completed_orders, ROUND(SUM(o.quantity * p.unit_price * (1 - o.discount_pct)), 2) AS net_revenue FROM retail_orders o INNER JOIN retail_products p ON o.product_id = p.product_id WHERE o.status = \'Completed\' GROUP BY p.category ORDER BY net_revenue DESC;`\\n4) Corrected Excel: `=XLOOKUP(C2, Products!$A$2:$A$7, Products!$D$2:$D$7, "Missing SKU")` and `=IFERROR((E2*(1-F2)-G2)/(E2*(1-F2)), "")`.\\n5) Corrected DAX: `Category Share % = DIVIDE([Completed Net Revenue], CALCULATE([Completed Net Revenue], ALLSELECTED(retail_products[category])), 0)`.\\n6) Grounded BLUF: Bottom line: Across n=15 Completed orders ($5,340 net revenue, 42.7% gross margin), Hardware leads net revenue ($2,330, 43.6% share) at 38.6% margin. Action: Cap discretionary Hardware discounts above 10% on small orders while monitoring Enterprise conversion as a guardrail. Limitation: Small Feb 2025 sample (n=15) cannot prove price elasticity. Next step: Audit 6-month repeat volume by discount tier.\\n7) Verification: Reconcile SQL to 15 Completed orders / $5,340; drag Excel down checking $ locks and 0-denominator behavior; toggle Enterprise slicer in DAX confirming 56.8% Hardware share and 100.0% total.\\n8) Privacy: Never paste real customer names (`customer_name`), IDs, credentials, or confidential unit cost sheets—use anonymized schema + synthetic dummy rows under approved company policy.',
+    explanation:
+      'Demonstrates full-stack AI fluency: identifying silent grain/context bugs across SQL, Excel, and DAX, writing verified replacements, grounding executive BLUF memos in exact figures, and enforcing enterprise privacy.',
   },
 ];
 

@@ -772,13 +772,13 @@ txns['amount'].describe()`,
     domain: 'Retail Sales',
     datasetId: 'ds-retail',
     overview:
-      'Audit 3 realistic AI-generated analytical artifacts (SQL query, Excel formulas, Power BI DAX measure) containing hidden correctness bugs, fix them cleanly, and tie out against the embedded Retail Sales dataset.',
+      'Audit 3 realistic AI-generated analytical artifacts (SQL query, Excel formulas, Power BI DAX measure) containing hidden correctness bugs, fix them cleanly, and reconcile against the embedded Commercial Retail dataset.',
     businessBrief:
-      'An AI coding assistant drafted three deliverables for the Commercial Retail reporting pack. Each runs or parses cleanly at first glance—but contains hidden grain, filter, or formula bugs that silently distort revenue and margin KPIs. Inspect each bug scenario, test SQL fixes live in the sandbox, and submit your verified correction.',
+      'An AI coding assistant drafted three deliverables for the Commercial Retail reporting pack (`retail_orders`, `retail_products`, `retail_customers`). Each artifact runs or parses cleanly at first glance—but contains hidden grain, filter, or formula bugs that silently distort net revenue and margin KPIs. Inspect each bug scenario, test SQL fixes live in the sandbox, and submit your verified correction.',
     supportsSqlSandbox: true,
-    defaultSqlQuery: `-- Buggy AI Draft: run to observe inflated category revenue ($5,460 Hardware, $10,758 total)
+    defaultSqlQuery: `-- Buggy AI Draft: run to observe inflated category net revenue ($5,460 Hardware, $10,758 total)
 SELECT p.category,
-  COUNT(*) AS order_lines,
+  COUNT(*) AS dataset_rows,
   ROUND(SUM(o.quantity * p.unit_price * (1 - o.discount_pct)), 2) AS net_revenue
 FROM retail_products p
 INNER JOIN retail_orders o ON p.product_id = o.product_id
@@ -793,10 +793,10 @@ ORDER BY net_revenue DESC;`,
         kind: 'ai-bug',
         title: 'Spot & Fix the AI Bug #1: SQL Join Fan-Out & Missing Status Filter',
         prompt:
-          'Load the buggy AI SQL into the sandbox and run it. Diagnose the TWO analytical bugs inflating category revenue to $10,758, run your corrected SQL in the sandbox, and report: (1) both bugs you fixed, (2) verified Hardware Completed Net Revenue ($), and (3) verified total Completed Net Revenue ($).',
-        hint: 'Look closely at the second JOIN on `p.category = p2.category` (multiplies every order by the number of SKUs in that category!) and check whether Cancelled/Returned orders were filtered with `WHERE o.status = "Completed"`.',
+          'Load the buggy AI SQL into the sandbox and run it. Diagnose WHY the `p2` self-join creates fan-out and why `Returned`/`Cancelled` orders must be excluded, run your corrected SQL in the sandbox to reconcile to the completed-order total, and report: (1) both bugs you fixed, (2) verified Hardware `Completed` net revenue ($), and (3) verified total `Completed` net revenue ($).',
+        hint: 'Check why joining `retail_products p2 ON p.category = p2.category` multiplies every Hardware and Accessories order line by 2 (2 SKUs per category), and verify `WHERE o.status = "Completed"` excludes the 2 `Returned` and 1 `Cancelled` orders.',
         starterSql: `SELECT p.category,
-  COUNT(*) AS order_lines,
+  COUNT(*) AS dataset_rows,
   ROUND(SUM(o.quantity * p.unit_price * (1 - o.discount_pct)), 2) AS net_revenue
 FROM retail_products p
 INNER JOIN retail_orders o ON p.product_id = o.product_id
@@ -805,11 +805,15 @@ GROUP BY p.category
 ORDER BY net_revenue DESC;`,
         aiBugScenario: {
           aiToolType: 'SQL',
+          businessScenario:
+            'Commercial Retail leadership requested `Completed` net revenue by product category from the Omnichannel Retail dataset (`retail_orders` + `retail_products`).',
+          datasetGrain:
+            '`retail_orders`: 1 dataset row = 1 single-SKU order / order line (`order_id`, 18 rows: 15 `Completed`, 2 `Returned`, 1 `Cancelled`) | `retail_products`: 1 dataset row = 1 product/SKU (`product_id`, 6 SKUs).',
           aiAssistantPrompt:
             '"Write SQL to show order count and total net revenue by product category from retail_orders and retail_products."',
           buggyArtifactLabel: 'Buggy AI-Generated SQL',
           buggyArtifactCode: `SELECT p.category,
-  COUNT(*) AS order_lines,
+  COUNT(*) AS dataset_rows,
   ROUND(SUM(o.quantity * p.unit_price * (1 - o.discount_pct)), 2) AS net_revenue
 FROM retail_products p
 INNER JOIN retail_orders o ON p.product_id = o.product_id
@@ -817,9 +821,20 @@ INNER JOIN retail_products p2 ON p.category = p2.category
 GROUP BY p.category
 ORDER BY net_revenue DESC;`,
           observedSymptom:
-            'Hardware shows 14 order_lines and $5,460 revenue (total across all categories = $10,758), which is more than double Commercial Finance’s verified total.',
+            'Hardware shows 14 rows and $5,460 net revenue (total across all categories = $10,758), which is more than double the verified completed-order net revenue ($5,340).',
           sampleContext:
-            'retail_products has 2 SKUs each in Hardware and Accessories; retail_orders includes Cancelled & Returned orders.',
+            'Hardware and Accessories each contain 2 distinct SKUs in `retail_products`; `retail_orders` includes `Returned` ($520) and `Cancelled` ($320) orders alongside `Completed` ($5,340).',
+          requiredLearnerOutput:
+            'Identify both bugs (p2 category self-join fan-out + missing Completed status filter), provide the corrected SQL approach, and state Hardware ($2,330) and Total Completed net revenue ($5,340).',
+          expectedConcepts: [
+            'Why `p.category = p2.category` creates a many-to-many join fan-out (2x duplication on 2-SKU categories)',
+            'Why `Returned` and `Cancelled` orders must be excluded via `WHERE o.status = \'Completed\'`',
+            'Reconciling grouped output back to the single-table completed-order total ($5,340 across 15 orders)',
+          ],
+          verificationMethod:
+            'Run `SELECT COUNT(*), ROUND(SUM(o.quantity * p.unit_price * (1 - o.discount_pct)), 2) FROM retail_orders o JOIN retail_products p ON o.product_id = p.product_id WHERE o.status = \'Completed\'` and confirm 15 orders and $5,340.00 match the sum of category rows.',
+          businessImpact:
+            'Shipping the $10,758 figure overstates realized retail net revenue by +101% ($5,418 phantom revenue), corrupting category budgets and inventory replenishment.',
         },
         validationRule: {
           expectedNumbers: [
@@ -831,15 +846,15 @@ ORDER BY net_revenue DESC;`,
             ['completed', 'status'],
           ],
           nudge:
-            'State both bugs (the redundant p2 category join causing fan-out + missing WHERE o.status = "Completed" filter) AND report Hardware ($2,330) and Total Completed Net Revenue ($5,340).',
+            'State both bugs (why the p2 category self-join causes fan-out + why Returned/Cancelled must be excluded with WHERE o.status = "Completed") AND report Hardware ($2,330) and Total Completed net revenue ($5,340).',
         },
         solutionSteps: [
-          'Bug 1 (Join Fan-Out): `INNER JOIN retail_products p2 ON p.category = p2.category` multiplies Hardware and Accessories rows by 2x because each category contains 2 SKUs.',
-          'Bug 2 (Status Leakage): Omitting `WHERE o.status = \'Completed\'` leaks Cancelled and Returned orders into Net Revenue.',
-          'Fixed SQL removes `p2` and adds `WHERE o.status = \'Completed\'` -> Hardware = $2,330 (6 orders), Accessories = $1,728, Audio = $1,152, Workspace = $130 (Total = $5,340).',
+          'Bug 1 (Join Fan-Out): Joining `retail_products p2 ON p.category = p2.category` joins on non-unique `category` instead of unique `product_id`, multiplying every Hardware and Accessories order line by 2x (since each has 2 SKUs).',
+          'Bug 2 (Status Leakage): Omitting `WHERE o.status = \'Completed\'` leaks 2 `Returned` orders ($520) and 1 `Cancelled` order ($320) into realized net revenue.',
+          'Tie-Out Reconciliation: Removing `p2` and filtering `WHERE o.status = \'Completed\'` produces 15 Completed orders summing to exact $5,340.00 (Hardware $2,330 [6 orders], Accessories $1,728 [5], Audio $1,152 [2], Workspace $130 [2]).',
         ],
         referenceAnswer:
-          'Bugs: (1) Removed redundant self-join `p2 ON p.category = p2.category` causing 2x join fan-out; (2) Added `WHERE o.status = "Completed"` to exclude Cancelled/Returned orders. Verified Hardware Completed Net Revenue = $2,330; Total Completed Net Revenue = $5,340.',
+          'Bugs: (1) Removed redundant self-join `p2 ON p.category = p2.category` which caused 2x join fan-out across 2-SKU categories; (2) Added `WHERE o.status = "Completed"` to exclude Returned and Cancelled orders. Reconciled to completed-order total: Hardware = $2,330; Total Completed net revenue = $5,340.',
       },
       {
         id: 'lab-ai-2',
@@ -848,19 +863,34 @@ ORDER BY net_revenue DESC;`,
         kind: 'ai-bug',
         title: 'Spot & Fix the AI Bug #2: Brittle AI Excel Lookup & Margin Formulas',
         prompt:
-          'Inspect the two AI-generated Excel formulas below. Identify all 3 hidden spreadsheet flaws (match mode, range locking, and zero-denominator handling) and write the corrected Excel 365 formulas (`=XLOOKUP(...)` or locked exact `VLOOKUP` + guarded margin formula).',
-        hint: 'Check the omitted 4th match argument in VLOOKUP, the missing `$` locks on `Products!A2:E9`, and what happens if `E2 * (1 - F2)` equals 0.',
+          'Inspect the two AI-generated Excel formulas for the Retail workbook below. Explain why omitted exact-match mode is dangerous, why an unlocked range shifts when dragged down, and why `IFERROR` (or an explicit zero-denominator guard) is required—then write the corrected Excel 365 formulas.',
+        hint: 'Check the omitted 4th match argument in `VLOOKUP`, the missing `$` absolute locks on `Products!A2:E7`, and what happens if discounted net price `E2 * (1 - F2)` equals 0 or price is missing.',
         aiBugScenario: {
           aiToolType: 'Excel',
+          businessScenario:
+            'A retail pricing workbook pulls SKU `unit_price` into `retail_orders` (Column E) from the `Products` tab (`A2:E7`, 6 SKUs) and computes order-line Gross Margin % in Column H.',
+          datasetGrain:
+            '`retail_orders` sheet: 1 row = 1 single-SKU order (`C2:C19` = `product_id`, `F2:F19` = `discount_pct`, `G2:G19` = `unit_cost`) | `Products` sheet: 1 row = 1 product/SKU (`$A$2:$A$7` = `product_id`, `$D$2:$D$7` = `unit_price`).',
           aiAssistantPrompt:
-            '"Give me an Excel formula to pull unit_price from Products!A2:E9 (column 4) by product_id in C2, and compute Gross Margin % using unit_price (E2), discount_pct (F2), and unit_cost (G2)."',
+            '"Give me an Excel formula to pull unit_price from Products!A2:E7 (column 4) by product_id in C2, and compute Gross Margin % using unit_price (E2), discount_pct (F2), and unit_cost (G2)."',
           buggyArtifactLabel: 'Buggy AI-Generated Excel Formulas',
-          buggyArtifactCode: `Unit Price Lookup (Col E): =VLOOKUP(C2, Products!A2:E9, 4)
+          buggyArtifactCode: `Unit Price Lookup (Col E): =VLOOKUP(C2, Products!A2:E7, 4)
 Gross Margin % (Col H):    =(E2 * (1 - F2) - G2) / (E2 * (1 - F2))`,
           observedSymptom:
-            'Works on Row 2 only. Dragging down to Row 3+ shifts the lookup table downward causing #N/A errors, mismatched prices appear on unsorted IDs, and 100%-discounted promo lines throw #DIV/0!.',
+            'Works on Row 2 only. Dragging down to Row 3+ shifts `Products!A2:E7` downward causing `#N/A` errors, unsorted SKUs trigger wrong approximate-match prices, and 100%-discounted promo lines or missing prices throw `#DIV/0!`.',
           sampleContext:
-            'Sheet: retail_orders (product_id in C2:C21; Products lookup tab has product_id in $A$2:$A$9 and unit_price in $D$2:$D$9).',
+            'Products lookup table has 6 SKUs in `Products!$A$2:$E$7` (`PRD-A` .. `PRD-F`, `unit_price` in column D).',
+          requiredLearnerOutput:
+            'Explain exact-match risk, unlocked-range drift, and division-by-zero / IFERROR protection, plus provide corrected Excel formulas.',
+          expectedConcepts: [
+            'Why omitting `FALSE`/`0` in `VLOOKUP` triggers dangerous approximate matches on unsorted SKU codes',
+            'Why unlocked `Products!A2:E7` shifts downward (`A3:E8`) when dragged across rows unless locked with `$`',
+            'Why `IFERROR` (or zero-denominator check) is needed to prevent `#DIV/0!` errors',
+          ],
+          verificationMethod:
+            'Drag both formulas from Row 2 to Row 19, inspect the bottom cell to confirm `Products!$A$2:$A$7` did not shift, test on `ORD-504` (`PRD-D`, 15% discount -> 35.3% margin), and test with a dummy missing SKU (`"PRD-Z"`) and `discount_pct = 1.0`.',
+          businessImpact:
+            'Approximate lookups assign wrong SKU prices silently (corrupting invoice totals and margin reports), while unguarded `#N/A` and `#DIV/0!` cells break downstream `SUM`/`AVERAGE` executive KPI cards.',
         },
         validationRule: {
           requiredKeywordGroups: [
@@ -869,16 +899,16 @@ Gross Margin % (Col H):    =(E2 * (1 - F2) - G2) / (E2 * (1 - F2))`,
             ['iferror', 'div/0', 'divide by zero', 'division by zero', 'zero'],
           ],
           nudge:
-            'Address all 3 flaws: exact match (XLOOKUP or FALSE/0), $ absolute range locks, and IFERROR zero-division protection, then write the fixed formulas.',
+            'Explain exact-match mode (XLOOKUP or FALSE/0), $ absolute range locks, and IFERROR zero-division protection, and write the corrected formulas.',
         },
         solutionSteps: [
-          'Bug 1 (Approximate Match): Omitting FALSE/0 in VLOOKUP defaults to approximate match on unsorted product IDs.',
-          'Bug 2 (Unlocked Range): `Products!A2:E9` shifts to `A3:E10` when dragged down without `$` locks.',
-          'Bug 3 (Unguarded Division): Raw `/ (E2 * (1 - F2))` throws `#DIV/0!` on 100% discount or zero-price items.',
-          'Fix: `=XLOOKUP(C2, Products!$A$2:$A$9, Products!$D$2:$D$9, 0)` and `=IFERROR((E2*(1-F2)-G2)/(E2*(1-F2)), 0)`.',
+          'Bug 1 (Approximate Match Risk): Omitting `FALSE`/`0` in `VLOOKUP` uses approximate match (assuming ascending sorted IDs), which silently returns the nearest lower SKU price instead of flagging a missing key.',
+          'Bug 2 (Unlocked Range Drift): Without `$` locks, dragging `Products!A2:E7` down to Row 10 shifts the array to `Products!A10:E15`, missing top SKUs and returning `#N/A`.',
+          'Bug 3 (Unguarded Division): Raw `/ (E2 * (1 - F2))` crashes with `#DIV/0!` on 100%-discounted promos or blank prices; wrapping in `IFERROR` keeps summary sheets clean.',
+          'Fix: `=XLOOKUP(C2, Products!$A$2:$A$7, Products!$D$2:$D$7, "Missing SKU")` and `=IFERROR((E2*(1-F2)-G2)/(E2*(1-F2)), "")`.',
         ],
         referenceAnswer:
-          'Fixes: Use exact match + $ range locks + IFERROR guard -> =XLOOKUP(C2, Products!$A$2:$A$9, Products!$D$2:$D$9, 0) and =IFERROR((E2 * (1 - F2) - G2) / (E2 * (1 - F2)), 0).',
+          'Fixes: Enforce exact match (XLOOKUP defaults to exact match; VLOOKUP requires FALSE/0), lock lookup ranges with `$` so dragging does not shift rows, and wrap division in IFERROR -> =XLOOKUP(C2, Products!$A$2:$A$7, Products!$D$2:$D$7, "Missing SKU") and =IFERROR((E2 * (1 - F2) - G2) / (E2 * (1 - F2)), "").',
       },
       {
         id: 'lab-ai-3',
@@ -887,12 +917,16 @@ Gross Margin % (Col H):    =(E2 * (1 - F2) - G2) / (E2 * (1 - F2))`,
         kind: 'ai-bug',
         title: 'Spot & Fix the AI Bug #3: Power BI DAX Filter Context Wipeout',
         prompt:
-          'Inspect the AI-generated Power BI DAX measure below. Explain the 3 DAX defects (why the Segment slicer stops working, why Cancelled orders enter the denominator, and why raw `/` is unsafe) and write the corrected DAX measure using `ALLSELECTED`, `[Completed Net Revenue]`, and `DIVIDE()`.',
-        hint: 'Replace `ALL(retail_orders)` with `ALLSELECTED(retail_products[category])`, reuse `[Completed Net Revenue]` in the denominator so `status = "Completed"` stays enforced, and wrap in `DIVIDE(num, denom, 0)`.',
+          'Inspect the AI-generated Power BI DAX measure below. Explain: (1) why `ALL(retail_orders)` strips valid report filters (`Segment`, `Region`, `Date`, `Channel`), (2) why the denominator must reuse `[Completed Net Revenue]`, (3) why `ALLSELECTED` is appropriate for category share, and (4) why `DIVIDE` is safer than `/`, then write the corrected DAX measure.',
+        hint: 'Replace `ALL(retail_orders)` with `ALLSELECTED(retail_products[category])`, reuse `[Completed Net Revenue]` in the denominator so `status = "Completed"` applies cleanly, and wrap with `DIVIDE(..., 0)`.',
         aiBugScenario: {
           aiToolType: 'Power BI DAX',
+          businessScenario:
+            'The Commercial Retail Power BI report displays Category Share % in a Matrix visual alongside `Segment`, `Region`, `Date`, and `Channel` report slicers.',
+          datasetGrain:
+            'Star schema (1:* single direction): `retail_products[product_id]` -> `retail_orders[product_id]`; `retail_customers[customer_id]` -> `retail_orders[customer_id]`. Base measure `[Completed Net Revenue]` already filters `retail_orders[status] = "Completed"`.',
           aiAssistantPrompt:
-            '"Write a Power BI DAX measure for Category Share % that respects report Segment and Date slicers and counts only Completed orders."',
+            '"Write a Power BI DAX measure for Category Share % that respects report Segment, Region, Channel, and Date slicers and includes only Completed orders."',
           buggyArtifactLabel: 'Buggy AI-Generated DAX Measure',
           buggyArtifactCode: `Category Share % =
 [Completed Net Revenue] /
@@ -904,9 +938,21 @@ CALCULATE(
     ALL(retail_orders)
 )`,
           observedSymptom:
-            'When a user filters the dashboard slicer to Segment = "Enterprise", the Category Share % column fails to sum to 100%, Cancelled/Returned order amounts leak into the denominator, and empty months display Infinity.',
+            'When a stakeholder slices `Segment = "Enterprise"` ($2,430 Completed net revenue), Hardware ($1,380) reports `22.3%` instead of `56.8%`, Category Shares do not sum to 100%, `Returned`/`Cancelled` orders leak into the denominator ($6,180), and zero-revenue periods show Infinity.',
           sampleContext:
-            'Star schema: retail_products[product_id] (1) -> (*) retail_orders[product_id]; retail_customers[customer_id] (1) -> (*) retail_orders[customer_id]; base measure [Completed Net Revenue] already filters retail_orders[status] = "Completed".',
+            'Unfiltered `Completed` net revenue = `$5,340` (`Hardware` `$2,330`); All-status net revenue = `$6,180`; `Enterprise` `Completed` net revenue = `$2,430` (`Hardware` `$1,380`).',
+          requiredLearnerOutput:
+            'Explain all 4 DAX concepts (`ALL(retail_orders)` slicer wipeout, reusing `[Completed Net Revenue]`, `ALLSELECTED` for category share, and `DIVIDE` zero-safety) and provide the corrected DAX measure.',
+          expectedConcepts: [
+            '`ALL(retail_orders)` removes valid report filters (Segment, Region, Date, Channel, Customer type)',
+            'Reusing `[Completed Net Revenue]` keeps `status = "Completed"` consistent in numerator and denominator',
+            '`ALLSELECTED(retail_products[category])` clears only category inside the visual while preserving active slicers',
+            '`DIVIDE()` handles zero/blank denominators safely without Infinity errors',
+          ],
+          verificationMethod:
+            'In a Matrix by `retail_products[category]`, verify Grand Total = `100.0%` both unfiltered (Hardware = `43.6%`) AND with `Segment = "Enterprise"` selected (Hardware = `56.8%`, Total = `100.0%`).',
+          businessImpact:
+            'Executives filtering by Enterprise or a regional campaign see severely understated category shares (22.3% vs 56.8%) that fail to sum to 100%, leading to misallocated marketing and merchandising spend.',
         },
         validationRule: {
           requiredKeywordGroups: [
@@ -915,16 +961,17 @@ CALCULATE(
             ['divide'],
           ],
           nudge:
-            'Explain and fix all 3 defects: use ALLSELECTED(retail_products[category]) to preserve external slicers, reuse [Completed Net Revenue] so Completed status stays filtered, and use DIVIDE() instead of raw /.',
+            'Explain why ALL(retail_orders) removes Segment/Region/Date/Channel slicers, why the denominator must reuse [Completed Net Revenue], why ALLSELECTED fits category share, and why DIVIDE is safer than /, then write the fixed DAX.',
         },
         solutionSteps: [
-          'Bug 1 (Slicer Wipeout): `ALL(retail_orders)` removes EVERY filter on the fact table—including active Segment and Date slicers.',
-          'Bug 2 (Filter Mismatch): Recomputing raw `SUMX(retail_orders, ...)` inside the denominator omits `status = "Completed"`, inflating the denominator with Cancelled/Returned rows.',
-          'Bug 3 (Unsafe Division): Using raw `/` risks Infinity/error when denominator is 0 or BLANK.',
-          'Fix: Use `DIVIDE([Completed Net Revenue], CALCULATE([Completed Net Revenue], ALLSELECTED(retail_products[category])), 0)`.',
+          'Bug 1 (`ALL(retail_orders)` Slicer Wipeout): Removing all filters on the fact table strips valid report slicers (`Segment`, `Region`, `Date`, `Channel`, `Customer type`).',
+          'Bug 2 (Denominator Status Leakage): Rewriting `SUMX(retail_orders, ...)` instead of reusing `[Completed Net Revenue]` omits `status = "Completed"`, inflating the denominator from $5,340 to $6,180 with `Returned` and `Cancelled` orders.',
+          'Bug 3 (Why `ALLSELECTED`): `ALLSELECTED(retail_products[category])` clears only the category row context inside the visual while respecting every active slicer on the page.',
+          'Bug 4 (`DIVIDE` Safety): `DIVIDE(num, denom, 0)` safely returns `0` (or `BLANK()`) when denominator is zero instead of throwing `Infinity`.',
+          'Fixed DAX: `Category Share % = DIVIDE([Completed Net Revenue], CALCULATE([Completed Net Revenue], ALLSELECTED(retail_products[category])), 0)`.',
         ],
         referenceAnswer:
-          'Fixes: (1) Replace ALL(retail_orders) with ALLSELECTED(retail_products[category]) so Segment/Date slicers stay active; (2) Reuse [Completed Net Revenue] in the denominator to keep status = "Completed"; (3) Replace `/` with DIVIDE(..., 0). Fixed DAX: Category Share % = DIVIDE([Completed Net Revenue], CALCULATE([Completed Net Revenue], ALLSELECTED(retail_products[category])), 0).',
+          'Fixes: (1) `ALL(retail_orders)` removes valid Segment, Region, Date, Channel, and Customer type filters; (2) Reusing `[Completed Net Revenue]` keeps `status = "Completed"` consistent across numerator and denominator; (3) `ALLSELECTED(retail_products[category])` preserves external slicers while summing visible categories; (4) `DIVIDE(..., 0)` prevents division-by-zero errors. Fixed DAX: Category Share % = DIVIDE([Completed Net Revenue], CALCULATE([Completed Net Revenue], ALLSELECTED(retail_products[category])), 0).',
       },
     ],
   },
