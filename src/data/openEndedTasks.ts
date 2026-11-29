@@ -106,7 +106,7 @@ export const OPEN_ENDED_TASKS: OpenEndedTask[] = [
     taskType: 'sql_from_question',
     title: 'Write & Run SQL: Category Margin Ranking',
     prompt:
-      'Commercial Finance asks: "Show each product category’s Completed orders count, Net Revenue, and Gross Profit, ranked from highest Gross Profit to lowest." Write a complete SQL query against `retail_orders` and `retail_products` that returns those exact columns.',
+      'The Commercial Retail team asks: "Show each product category’s Completed orders count, Net Revenue, and Gross Profit, ranked from highest Gross Profit to lowest." Write a complete SQL query against `retail_orders` and `retail_products` that returns those exact columns.',
     contextData:
       'Tables: retail_orders (order_id, product_id, quantity, discount_pct, status), retail_products (product_id, category, unit_price, unit_cost). Include only status = \'Completed\'.',
     datasetId: 'ds-retail',

@@ -87,8 +87,8 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplateDef[] = [
       templateId: 'retail-margin',
       title: 'Omnichannel Retail Margin & Discount Erosion Audit',
       businessProblem:
-        'Commercial Finance noticed rising gross order demand alongside flat profit contribution and needs to know which customer segments, channels, and discount tiers drive profitable Completed Net Revenue.',
-      stakeholderPersona: 'VP of Commercial Finance & Merchandising Lead',
+        'Commercial Retail noticed rising gross order demand alongside flat profit contribution and needs to know which customer segments, channels, and discount tiers drive profitable Completed Net Revenue.',
+      stakeholderPersona: 'VP of Commercial Retail & Merchandising Lead',
       datasetDescription:
         'Embedded 3-table star schema: retail_orders (18 rows), retail_customers (10 accounts across Enterprise, SMB, Consumer), and retail_products (6 SKUs across 4 categories).',
       dataDictionary:
@@ -586,7 +586,7 @@ export const BEHAVIORAL_QUESTIONS: BehavioralQuestion[] = [
     whyInterviewersAsk:
       'Evaluates end-to-end analytical thinking: problem framing, data cleaning, edge cases, metric rigor, and communication.',
     strongExample:
-      'In my Omnichannel Retail Margin Audit, Finance needed clarity on segment profitability across 3 tables. Before aggregating, I audited primary keys to prevent join fan-out and excluded Returned/Cancelled orders (16.7% fallout) from Completed Net Revenue ($5,340, 42.7% margin). I found Enterprise drove 45.5% of revenue ($972 profit) and modeled how 20% flat coupons erode SKU margins—recommending targeted bundle thresholds instead.',
+      'In my Omnichannel Retail Margin Audit, Commercial Retail needed clarity on segment profitability across 3 tables. Before aggregating, I audited primary keys to prevent join fan-out and excluded Returned/Cancelled orders (16.7% fallout) from Completed Net Revenue ($5,340, 42.7% margin). I found Enterprise drove 45.5% of revenue ($972 profit) and modeled how 20% flat coupons erode SKU margins—recommending targeted bundle thresholds instead.',
     weakExample:
       'I loaded a CSV, ran SELECT * and made a nice pie chart showing sales went up in February.',
     redFlags: [

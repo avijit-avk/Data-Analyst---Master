@@ -459,7 +459,7 @@ export function PortfolioView({
                       label="Stakeholder Persona"
                       value={activeProject.stakeholderPersona}
                       onChange={(v) => updateField('stakeholderPersona', v)}
-                      placeholder="e.g., VP of Commercial Finance"
+                      placeholder="e.g., VP of Commercial Retail"
                     />
                     <FieldTextarea
                       id="pf-problem"

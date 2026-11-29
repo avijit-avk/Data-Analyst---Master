@@ -125,7 +125,7 @@ GROUP BY LOWER(TRIM(carrier));`,
     overview:
       'Join star-schema retail tables in SQL, audit order fallout, compute segment gross margin, and translate revenue logic into DAX measures.',
     businessBrief:
-      'Commercial finance wants a verified breakdown of Completed Net Revenue, COGS, Gross Profit, and Customer Segment mix across retail_orders, retail_customers, and retail_products.',
+      'The Commercial Retail team wants a verified breakdown of Completed Net Revenue, COGS, Gross Profit, and Customer Segment mix across retail_orders, retail_customers, and retail_products.',
     supportsSqlSandbox: true,
     defaultSqlQuery: `SELECT c.segment,
   COUNT(*) AS completed_orders,
@@ -503,7 +503,7 @@ ORDER BY department, dept_rank;`,
     overview:
       'Practice cleaning text columns, merging relational CSV tables, deriving Net Revenue/Profit metrics, and summarizing DataFrames in the Constrained Python & pandas Simulator.',
     businessBrief:
-      'Replicate the Retail margin pipeline using pandas DataFrames instead of SQL—validating that your Python script reconciles 1:1 with commercial finance ($5,340 Completed Net Revenue). Note: Executes in the browser-local Constrained Python & pandas Simulator.',
+      'Replicate the Retail margin pipeline using pandas DataFrames instead of SQL—validating that your Python script reconciles 1:1 with Commercial Retail ($5,340 Completed Net Revenue). Note: Executes in the browser-local Constrained Python & pandas Simulator.',
     supportsSqlSandbox: true,
     supportsPythonSimulator: true,
     defaultSqlQuery: `SELECT p.category,

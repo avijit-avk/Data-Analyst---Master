@@ -34,6 +34,8 @@ jobs:
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Build
+        env:
+          VITE_BASE_PATH: /Data-Analyst---Master/
         run: npm run build
 
       - name: Setup Pages

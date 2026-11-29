@@ -2,13 +2,22 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { fileURLToPath } from 'url';
+import { defineConfig } from 'vite';
 
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const GITHUB_PAGES_BASE = '/Data-Analyst---Master/';
 
-export default defineConfig(({command, isPreview}) => {
+export default defineConfig(({ command, isPreview }) => {
+  const isGitHubPages =
+    process.env.GITHUB_ACTIONS === 'true' ||
+    process.env.VITE_BASE_PATH === GITHUB_PAGES_BASE;
+  const base =
+    process.env.VITE_BASE_PATH ||
+    (isGitHubPages && (command === 'build' || isPreview) ? GITHUB_PAGES_BASE : '/');
+
   return {
-    base: command === 'build' || isPreview ? GITHUB_PAGES_BASE : '/',
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -22,26 +31,32 @@ export default defineConfig(({command, isPreview}) => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
       },
     },
     server: {
+      allowedHosts: true,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+    preview: {
+      host: '0.0.0.0',
+      port: Number(process.env.PORT) || 3000,
+      allowedHosts: true,
     },
   };
 });
