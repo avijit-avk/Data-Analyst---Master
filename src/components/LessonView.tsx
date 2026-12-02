@@ -22,7 +22,7 @@ import {
   getLessonById,
   getLessonsForModule,
   getModuleById,
-  LMS_LESSONS,
+  LMS_MODULES,
 } from '../data/lmsCurriculum';
 import { LmsLocalState } from '../types/academy';
 import {
@@ -78,14 +78,29 @@ export function LessonView({
     );
   }
 
+  const orderedModules = [...LMS_MODULES].sort((a, b) => a.order - b.order);
+  const orderedLessons = orderedModules.flatMap((m) => getLessonsForModule(m.id));
   const mod = getModuleById(lesson.moduleId);
   const moduleLessons = getLessonsForModule(lesson.moduleId);
-  const globalIndex = LMS_LESSONS.findIndex((l) => l.id === lesson.id);
-  const prevLesson = globalIndex > 0 ? LMS_LESSONS[globalIndex - 1] : undefined;
-  const nextLesson =
-    globalIndex >= 0 && globalIndex < LMS_LESSONS.length - 1
-      ? LMS_LESSONS[globalIndex + 1]
+  const moduleIndex = mod ? orderedModules.findIndex((m) => m.id === mod.id) : -1;
+  const prevModule = moduleIndex > 0 ? orderedModules[moduleIndex - 1] : undefined;
+  const nextModule =
+    moduleIndex >= 0 && moduleIndex < orderedModules.length - 1
+      ? orderedModules[moduleIndex + 1]
       : undefined;
+
+  const globalIndex = orderedLessons.findIndex((l) => l.id === lesson.id);
+  const prevLesson = globalIndex > 0 ? orderedLessons[globalIndex - 1] : undefined;
+  const prevLessonMod = prevLesson ? getModuleById(prevLesson.moduleId) : undefined;
+  const nextLesson =
+    globalIndex >= 0 && globalIndex < orderedLessons.length - 1
+      ? orderedLessons[globalIndex + 1]
+      : undefined;
+  const isLastLessonOfModule =
+    moduleLessons.length > 0 && moduleLessons[moduleLessons.length - 1].id === lesson.id;
+  const doneInModuleCount = moduleLessons.filter((l) =>
+    state.completedLessonIds.includes(l.id)
+  ).length;
 
   const isCompleted = state.completedLessonIds.includes(lesson.id);
   const noteValue = state.lessonNotes[lesson.id] ?? '';
@@ -138,56 +153,77 @@ export function LessonView({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Sidebar Lesson Stepper */}
+        {/* Sidebar Lesson & Module Flow Stepper */}
         <aside className="lg:col-span-3 lg:sticky lg:top-24 bg-white border border-slate-200 rounded-xl p-4 space-y-4">
           {mod && (
-            <div className="space-y-1 pb-3 border-b border-slate-100">
+            <div className="space-y-1.5 pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-blue-600 tabular-nums">
+                <span>
+                  Step {mod.order} of {orderedModules.length}
+                </span>
+                {mod.order === 1 && (
+                  <span className="text-emerald-700 font-medium normal-case">
+                    No Prerequisites
+                  </span>
+                )}
+              </div>
+              <p className="font-display text-sm font-semibold text-slate-900 leading-snug">
+                {mod.title}
+              </p>
               <a
                 href={`#/module/${mod.id}`}
-                className="text-xs font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
+                className="text-xs font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 pt-0.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Module {mod.order} Overview</span>
               </a>
-              <p className="font-display text-sm font-semibold text-slate-900 leading-snug">
-                {mod.title}
-              </p>
             </div>
           )}
 
-          <ol className="space-y-1">
-            {moduleLessons.map((item) => {
-              const active = item.id === lesson.id;
-              const done = state.completedLessonIds.includes(item.id);
-              return (
-                <li key={item.id}>
-                  <a
-                    href={`#/lesson/${item.id}`}
-                    className={`flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-colors ${
-                      active
-                        ? 'bg-slate-900 text-white font-medium'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                    }`}
-                  >
-                    <span className="tabular-nums shrink-0 mt-0.5">
-                      {done ? '✓' : `${item.order}.`}
-                    </span>
-                    <span className="leading-snug">{item.title}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <span>1. Lessons</span>
+              <span className="tabular-nums">
+                {doneInModuleCount}/{moduleLessons.length} done
+              </span>
+            </div>
+            <ol className="space-y-1">
+              {moduleLessons.map((item) => {
+                const active = item.id === lesson.id;
+                const done = state.completedLessonIds.includes(item.id);
+                return (
+                  <li key={item.id}>
+                    <a
+                      href={`#/lesson/${item.id}`}
+                      className={`flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-colors ${
+                        active
+                          ? 'bg-slate-900 text-white font-medium'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <span className="tabular-nums shrink-0 mt-0.5">
+                        {done ? '✓' : `${item.order}.`}
+                      </span>
+                      <span className="leading-snug">{item.title}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
 
           {mod && (
             <div className="pt-3 border-t border-slate-100 space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                2–3. Practice &amp; Check
+              </p>
               <a
                 href={`#/lab/${mod.labId}`}
                 className="w-full inline-flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors"
               >
                 <span className="inline-flex items-center gap-1.5">
                   <FlaskConical className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
-                  <span>Module Practice Lab</span>
+                  <span>2. Practice Lab</span>
                 </span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
@@ -197,10 +233,41 @@ export function LessonView({
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Award className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Module Graded Quiz</span>
+                  <span>3. Module {mod.order} Quiz</span>
                 </span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] font-medium">
+                {prevModule ? (
+                  <a
+                    href={`#/module/${prevModule.id}`}
+                    className="text-slate-500 hover:text-slate-900"
+                  >
+                    ← Mod {prevModule.order}
+                  </a>
+                ) : (
+                  <a href="#/modules" className="text-slate-500 hover:text-slate-900">
+                    All {orderedModules.length} Modules
+                  </a>
+                )}
+
+                {nextModule ? (
+                  <a
+                    href={`#/module/${nextModule.id}`}
+                    className="text-blue-600 hover:text-blue-700"
+                  >
+                    Up Next: Mod {nextModule.order} →
+                  </a>
+                ) : (
+                  <a
+                    href="#/quiz/quiz-capstone"
+                    className="text-emerald-700 hover:text-emerald-800"
+                  >
+                    Capstone Exam →
+                  </a>
+                )}
+              </div>
             </div>
           )}
         </aside>
@@ -1169,6 +1236,42 @@ export function LessonView({
             />
           </section>
 
+          {/* End-of-Module Guided Flow */}
+          {isLastLessonOfModule && mod && (
+            <section className="bg-blue-50/60 border border-blue-200 rounded-2xl p-5 sm:p-6 space-y-3">
+              <div className="space-y-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                  End of Module {mod.order} Lessons · Follow This Order
+                </p>
+                <p className="text-sm text-slate-700">
+                  Before moving on, reinforce what you read with hands-on practice and a quick knowledge check:
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <a
+                  href={`#/lab/${mod.labId}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 font-semibold text-slate-800 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg"
+                >
+                  <FlaskConical className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                  <span>1. Practice in Lab</span>
+                </a>
+                <a
+                  href={`#/module/${mod.id}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 font-semibold text-slate-800 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg"
+                >
+                  <span>2. Open-Ended Check</span>
+                </a>
+                <a
+                  href={`#/quiz/${mod.quizId}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-50 rounded-lg"
+                >
+                  <Award className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>3. Pass Module {mod.order} Quiz (80%+)</span>
+                </a>
+              </div>
+            </section>
+          )}
+
           {/* Lesson Footer Controls */}
           <footer className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
             {prevLesson ? (
@@ -1176,17 +1279,17 @@ export function LessonView({
                 href={`#/lesson/${prevLesson.id}`}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors"
               >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                <span>Previous: {prevLesson.title}</span>
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {prevLessonMod && mod && prevLessonMod.id !== mod.id
+                    ? `Previous (Module ${prevLessonMod.order}): ${prevLesson.title}`
+                    : `Previous: ${prevLesson.title}`}
+                </span>
               </a>
             ) : (
-              <a
-                href="#/modules"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                <span>All Modules</span>
-              </a>
+              <span className="inline-flex items-center justify-center sm:justify-start px-3 py-2 text-xs font-medium text-slate-500 tabular-nums">
+                Course Starting Point · Lesson 1 of {orderedLessons.length}
+              </span>
             )}
 
             <div className="flex flex-wrap items-center gap-2.5 justify-end">
@@ -1201,13 +1304,21 @@ export function LessonView({
                 </button>
               )}
 
-              {nextLesson ? (
+              {!isLastLessonOfModule && nextLesson ? (
                 <a
                   href={`#/lesson/${nextLesson.id}`}
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors"
                 >
                   <span>Next Lesson</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              ) : nextModule ? (
+                <a
+                  href={`#/module/${nextModule.id}`}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors"
+                >
+                  <span>Continue to Module {nextModule.order}: {nextModule.title}</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </a>
               ) : (
                 <a

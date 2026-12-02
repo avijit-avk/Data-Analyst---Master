@@ -7,17 +7,17 @@ export const LMS_MODULES: LmsModule[] = [
     id: 'mod-1',
     order: 1,
     title: 'Data Analytics Foundations & Business Thinking',
-    subtitle: 'KPI Design, Metric Trees & Executive Framing',
+    subtitle: 'What Analysts Do, Everyday KPIs, Clean Tables & Clear Answers',
     description:
-      'Learn how professional analysts translate vague stakeholder requests into clear analytical questions, metric hierarchies, data quality checks, and decision-ready recommendations.',
+      'Start here with zero prior experience. Learn what a Data Analyst actually does, how business spreadsheets and tables work, how to turn vague questions into simple numbers, spot bad data before calculating anything, and explain your answer clearly.',
     estimatedHours: 6,
     iconKey: 'business',
-    prerequisites: ['None — designed as your starting point'],
+    prerequisites: ['None — written from scratch for complete beginners'],
     objectives: [
-      'Convert open-ended stakeholder requests into testable problem statements and primary KPIs.',
-      'Decompose top-line revenue, margin, and retention metrics into operational driver trees.',
-      'Audit dataset granularity, missingness, and selection bias before calculating a single chart.',
-      'Structure executive summaries using the Pyramid Principle (answer first, evidence second).',
+      'Understand what a Data Analyst does and how tables, rows, columns, and IDs represent real business events.',
+      'Turn everyday business questions ("why is shipping expensive?") into clear, fair numbers (KPIs) with a top and bottom number.',
+      'Break revenue and profit into simple building blocks (price, discount, cost) and pair growth goals with safety checks.',
+      'Spot common data mistakes—like duplicate rows, typos, and blank cells—and present your answer clearly first.',
     ],
     labId: 'lab-operations',
     quizId: 'quiz-mod-1',
@@ -177,9 +177,6 @@ export const LMS_MODULES: LmsModule[] = [
 ];
 
 export const LMS_LESSONS: LmsLesson[] = [
-  ...PYTHON_LESSONS,
-  ...STATISTICS_LESSONS,
-  ...AI_ANALYTICS_LESSONS,
   // ============================================================
   // MODULE 1: DATA ANALYTICS FOUNDATIONS & BUSINESS THINKING
   // ============================================================
@@ -187,309 +184,389 @@ export const LMS_LESSONS: LmsLesson[] = [
     id: 'm1-l1',
     moduleId: 'mod-1',
     order: 1,
-    title: 'Translating Business Questions into Measurable KPIs',
+    title: 'What Data Analysts Do & Turning Questions into Measurable KPIs',
     summary:
-      'Turn ambiguous executive prompts into crisp analytical hypotheses, explicit denominators, and decision thresholds.',
+      'Start from scratch: learn how business data is organized into tables, what a stakeholder is asking, and how to turn vague worries into clear, fair numbers.',
     durationMinutes: 20,
+    learningObjective:
+      'Understand how business records are stored as simple rows and columns, and convert a vague question like "why is shipping expensive?" into one exact, fair measurement.',
+    whyItMatters:
+      'Tools like Excel, SQL, and Python only calculate what you tell them to calculate. If you choose the wrong measurement at the start, even a fast computer gives the wrong business answer.',
     coreConcepts: [
       {
-        heading: 'From Symptom to Decision Question',
+        heading: 'Welcome: What Does a Data Analyst Actually Do?',
         explanation:
-          'Stakeholders rarely hand analysts an exact SQL specification. They say "sales feel soft" or "shipping is getting expensive." Before opening a spreadsheet, restate the request as: What decision will change based on the number I deliver, what time window applies, and what population is included?',
-        keyTakeaway: 'Every metric needs a clear numerator, denominator, population filter, and time grain.',
+          'Imagine you help run a busy online store or shipping warehouse. Every day, software records thousands of events in simple grids—just like an Excel spreadsheet—called tables. Each row is one event (for example, one package shipped), and each column is one detail (who shipped it, the date, how many items, and the dollar cost). A Data Analyst looks at those tables to answer practical questions so managers make smarter decisions—no coding needed to start thinking like an analyst.',
+        keyTakeaway:
+          'Data analytics is not magic math—it is carefully counting and comparing real business records to guide a decision.',
       },
       {
-        heading: 'Leading vs. Lagging Indicators',
+        heading: 'Who Is a Stakeholder & How Do You Clarify Their Question?',
         explanation:
-          'Lagging metrics (monthly revenue, quarterly churn) confirm what already happened. Leading metrics (checkout drop-off rate, SLA transit delay rate, trial activation within 48 hours) signal change early enough for operators to intervene.',
-        keyTakeaway: 'Pair every lagging outcome KPI with 1–2 actionable leading operational levers.',
+          'A "stakeholder" is simply the person at work who asks you a question and uses your answer to take action—for example, an Operations Manager or Store Lead. Stakeholders rarely give exact math formulas; they say things like "shipping is getting way too expensive this month!" Before opening any tool, translate that complaint into three clear parts: (1) Which decision will change? (2) What exact measurement (KPI = Key Performance Indicator) answers it fairly? (3) Which time period and records count?',
+        keyTakeaway:
+          'Always ask: "What decision will we make if this number is high versus low?" before calculating.',
       },
       {
-        heading: 'Vanity Metrics vs. Actionable Ratios',
+        heading: 'Raw Totals vs. Fair Ratios (Why Dividing Matters)',
         explanation:
-          'Cumulative totals like "total registered users" only rise and hide trouble. Actionable metrics normalize by exposure—such as Revenue per Active Customer, On-Time Delivery Rate, or Net Margin %.',
-        keyTakeaway: 'Rates and unit economics reveal efficiency; raw cumulative counts mask deterioration.',
+          'Suppose a company spends $4,000 on shipping in January and $8,000 in February. Did shipping become twice as wasteful? Maybe—or maybe the store simply shipped twice as many boxes! Raw totals can fool you when volume grows. A fair metric divides cost by volume: Cost per Unit = Total Shipping Cost ÷ Total Items Shipped. Similarly, an On-Time Rate divides on-time deliveries (numerator / top number) by all finished deliveries (denominator / bottom number).',
+        keyTakeaway:
+          'Use ratios and "per unit" rates whenever business volume changes; raw totals alone hide efficiency.',
       },
+      {
+        heading: 'Leading vs. Lagging Numbers',
+        explanation:
+          'A lagging indicator tells you the final scoreboard after the game ends—like total monthly profit or customers who already canceled. A leading indicator is an early warning signal you can act on right now—like packages running late against their SLA (Service Level Agreement, the promised delivery deadline) or shoppers abandoning their cart before checkout.',
+        keyTakeaway:
+          'Pair every final scoreboard number (lagging) with 1–2 early warning signals (leading) teams can fix quickly.',
+      },
+    ],
+    practicalWorkflow: [
+      '1. Read the plain-English request ("Why is shipping costing so much?") and ask who needs the answer and what action they might take.',
+      '2. Inspect the table columns (for example, our built-in Logistics company table `operations_shipments`, where each row is one package dispatch).',
+      '3. Pick a fair measurement: separate raw volume from efficiency (Cost per Unit = Total Freight Cost ÷ Total Units) and define which rows count.',
+      '4. Slice by clear groups—such as delivery company ("carrier") and warehouse city ("hub")—to see where the problem actually lives.',
     ],
     syntaxReference: [
       {
-        label: 'Problem Framing Template',
-        syntax: 'Decision + Primary Metric + Segment/Grain + Time Window + Baseline',
-        usage: 'Write this one-sentence contract at the top of every analysis brief before querying.',
+        label: 'Plain-English Question Contract',
+        syntax: 'Action to Take + Exact Metric (Top ÷ Bottom) + Group/Slice + Time Period',
+        usage: 'Write this one-line summary before touching any spreadsheet or database so everyone agrees on what is being measured.',
       },
       {
-        label: 'Rate / Ratio Standard',
-        syntax: 'Rate = Qualified Event Count / Exposed Eligible Population',
-        usage: 'Always exclude canceled/ineligible records consistently from both numerator and denominator.',
+        label: 'Fair Efficiency & Percentage Formula',
+        syntax: 'Rate (%) = Qualifying Events ÷ All Eligible Events\nCost per Unit ($) = Total Cost ÷ Total Units',
+        usage: 'Make sure the top number and bottom number use the exact same rules (for example, exclude still-in-progress items from both).',
       },
     ],
     workedExample: {
       scenario:
-        'A VP of Operations asks: "Why are our shipping costs exploding this month?" You have access to operations_shipments.',
+        'Meet our first practice company: a Logistics & Shipping business stored in this app under `operations_shipments`. Each row is one package sent from a warehouse hub (like `HUB-NE` in Newark or `HUB-W` in Reno) by a delivery company/carrier (`ApexFreight`, `SwiftHaul`, or `NorthStar`). The Operations Manager asks: "Why are our shipping costs jumping?"',
       steps: [
         {
-          stepTitle: '1. Clarify the unit of measure',
+          stepTitle: '1. Notice why raw total spend is not enough',
           detail:
-            'Total freight spend naturally rises when order volume grows. Normalize spend by units shipped: Freight Cost per Unit = SUM(freight_cost) / SUM(units).',
+            'Total freight spend across the 20 logged shipments is $9,280. If you only report "$9,280," the manager still does not know whether rates went up or volume went up, or which delivery company is expensive.',
         },
         {
-          stepTitle: '2. Isolate operational segments',
+          stepTitle: '2. Turn spend into a fair "per-unit" benchmark',
           detail:
-            'Split Cost per Unit and Delay Rate by carrier (ApexFreight, SwiftHaul, NorthStar) and origin hub (HUB-NE, HUB-MW, HUB-W, HUB-S).',
+            'Divide shipping dollars by units carried: Cost per Unit = Total Freight Cost ÷ Total Units. Now a large 200-unit box and a small 60-unit box can be compared fairly.',
         },
         {
-          stepTitle: '3. Define the action threshold',
+          stepTitle: '3. Compare across delivery companies and warehouses',
           detail:
-            'Flag any carrier-hub lane whose Cost per Unit exceeds $4.20 or whose SLA delay rate exceeds 25% for contract renegotiation.',
+            'Group finished shipments by carrier and warehouse hub (`HUB-NE`, `HUB-MW`, `HUB-W`, `HUB-S`), and also check their SLA delay rate (how often delivery took longer than promised). Set a clear rule: flag any lane above $4.20/unit or 25% delayed for review.',
         },
       ],
       outcome:
-        'Instead of reporting a generic "$8,810 total freight cost," you deliver an actionable lane-level cost-per-unit benchmark tied directly to carrier allocation.',
+        'Instead of handing over one vague dollar total, you show which specific carrier and warehouse lane costs more per item or misses deadlines—giving the manager a clear next step.',
     },
     commonPitfalls: [
       {
-        mistake: 'Comparing mismatched time windows (e.g., 28-day February vs. 31-day January)',
-        whyItBreaks: 'A 10% drop in monthly totals can simply be 3 fewer calendar days.',
-        fix: 'Compare daily run-rates (Spend / Day) or trailing 28-day windows across months.',
+        mistake: 'Comparing unequal time periods (like 28-day February vs. 31-day January)',
+        whyItBreaks: 'A 10% drop in monthly sales might just happen because February has 3 fewer days, not because business got worse.',
+        fix: 'Compare daily averages (Total ÷ Number of Days) or equal 28-day windows.',
       },
       {
-        mistake: 'Averaging percentages without weighting',
-        whyItBreaks: 'Taking the simple mean of 3 hub delay rates treats a 10-shipment hub equally with a 1,000-shipment hub.',
-        fix: 'Always compute SUM(delayed_shipments) / SUM(total_shipments) across combined segments.',
+        mistake: 'Averaging percentages directly instead of using original totals',
+        whyItBreaks: 'Suppose Hub A has 20 late out of 200 (10%) and Hub B has 10 late out of 50 (20%). Averaging (10% + 20%) ÷ 2 gives 15%, wrongly treating a small 50-box hub as equal to a 200-box hub.',
+        fix: 'Add raw counts first: (20 + 10 late) ÷ (200 + 50 total) = 30 ÷ 250 = 12.0%.',
       },
     ],
     cheatSheet: [
-      'Ask: "If this number is X vs. Y, what action will the team take?"',
-      'Always define Numerator, Denominator, Inclusion Rules, and Time Grain.',
-      'Normalize volume-sensitive metrics (Cost per Unit, Revenue per Order, Margin %).',
-      'Never average pre-computed rates; re-aggregate raw numerators and denominators.',
+      'A table is just a grid: rows = individual records (e.g., 1 shipment), columns = details (date, cost, status).',
+      'Always define Top Number (numerator), Bottom Number (denominator), and Which Rows Count.',
+      'Use ratios (Cost per Unit, On-Time %) so growth does not look like waste.',
+      'Never average pre-calculated percentages—re-add raw totals first.',
     ],
   },
   {
     id: 'm1-l2',
     moduleId: 'mod-1',
     order: 2,
-    title: 'Metric Trees, North Star & Guardrail Metrics',
+    title: 'Breaking Down Revenue, Profit & Safety Guardrails',
     summary:
-      'Break high-level financial goals into multiplicative and additive components so teams know which lever actually moved.',
+      'Learn everyday business math—Gross vs. Net Revenue, Cost (COGS), Profit Margin, and Guardrail Metrics—with simple store examples.',
     durationMinutes: 22,
+    learningObjective:
+      'Explain how discounts, product costs, and customer returns affect real profit, and pair every growth goal with a safety check ("guardrail metric").',
+    whyItMatters:
+      'Businesses do not survive on raw sales clicks alone—they survive on profit after discounts, returns, and product costs. Understanding this math lets you spot bad promotions before they lose money.',
     coreConcepts: [
       {
-        heading: 'Decomposing a Metric Tree',
+        heading: 'Everyday Store Math: List Price, Discount, Net Revenue & Profit',
         explanation:
-          'A metric tree expresses an outcome KPI mathematically as sub-metrics. For example, Net Retail Revenue = Orders × Average Units per Order × Net Selling Price per Unit, or Total Gross Profit = Completed Orders × (Net Revenue per Order − COGS per Order).',
-        keyTakeaway: 'When a top KPI shifts, a metric tree isolates whether volume, mix, price, or discount drove the change.',
+          'Imagine a jacket has a sticker price ("List Price") of $100. You offer a 20% coupon, so the customer pays $80. That $80 actually collected is Net Revenue. Now suppose the store originally paid the factory $50 for that jacket—in business, that product cost is called COGS (Cost of Goods Sold). Subtracting cost from what you collected leaves Gross Profit ($80 − $50 = $30). Dividing Gross Profit by Net Revenue gives Gross Margin % ($30 ÷ $80 = 37.5%—meaning you keep 37.5 cents of every dollar collected).',
+        keyTakeaway:
+          'Gross/List Value is the sticker price; Net Revenue is what customers pay after discounts; Gross Profit is what remains after product cost.',
       },
       {
-        heading: 'North Star + Guardrail Pairing',
+        heading: 'Breaking Big Numbers into Simple Building Blocks (Metric Trees)',
         explanation:
-          'Optimizing a single metric in isolation causes unintended harm. Pushing Sales Order Volume up via heavy discounts can destroy Gross Margin. Pushing Credit Card Spend up by loosening underwriting increases 60+ Day Delinquency.',
-        keyTakeaway: 'Every primary target metric requires at least one opposing guardrail metric.',
+          'When store profit suddenly drops, staring at one giant total tells you nothing. A "metric tree" writes the big number as smaller pieces you can inspect one by one: Net Revenue = Number of Completed Orders × Average Items per Order × Net Price per Item. By checking each piece, you quickly see whether fewer people bought, buyers ordered smaller baskets, or discounts got too steep.',
+        keyTakeaway:
+          'A metric tree breaks a single big scoreboard number into individual levers so you know which piece actually moved.',
       },
+      {
+        heading: 'Target Goals Need Guardrails (Safety Checks)',
+        explanation:
+          'If you tell a sales team "just maximize order count," they might slash prices by 50%—orders soar while the company loses money on every box! That is why analysts pair every primary target (North Star metric) with a Guardrail Metric (a safety limit that must not break). For order growth, guardrails are Gross Margin % and Return Rate %. For credit cards, spending growth is guarded by late-payment rate.',
+        keyTakeaway:
+          'Every growth target needs an opposing safety guardrail so teams do not hit a goal in a harmful way.',
+      },
+    ],
+    practicalWorkflow: [
+      '1. Separate sticker price (List) from actual collected cash (Net Revenue = Quantity × Unit Price × (1 − Discount %)).',
+      '2. Exclude Cancelled and Returned orders before claiming earned revenue—a returned order brings in $0 long-term.',
+      '3. Subtract Cost of Goods Sold (Quantity × Unit Cost) to measure real Gross Profit and Margin %.',
+      '4. Pair every volume target with a profitability or quality guardrail (Margin %, Return Rate %, or Late Rate).',
     ],
     syntaxReference: [
       {
-        label: 'Retail Revenue Decomposition',
-        syntax: 'Net Revenue = SUM(quantity * unit_price * (1 - discount_pct))',
-        usage: 'Separates unit volume, list price mix, and discount leakage.',
+        label: 'Net Revenue & Gross Margin Formulas',
+        syntax: 'Net Revenue = Quantity × Unit Price × (1 − Discount %)\nGross Profit = Net Revenue − Cost of Goods Sold (COGS)\nGross Margin % = Gross Profit ÷ Net Revenue',
+        usage: 'Apply only to Completed orders (not Cancelled or Returned) when reporting earned sales.',
       },
       {
-        label: 'Gross Margin %',
-        syntax: 'Gross Margin % = (Net Revenue - COGS) / Net Revenue',
-        usage: 'Primary profitability guardrail against aggressive promotional discounting.',
+        label: 'Percentage Points (pp) vs. Relative % Change',
+        syntax: 'Absolute change = New % − Old %  (reported in "pp")\nRelative change = (New % − Old %) ÷ Old %  (reported in "%")',
+        usage: 'Example: Margin dropping from 45% to 36% is a 9 percentage-point (pp) drop, which is a 20% relative decline (9 ÷ 45).',
       },
     ],
     workedExample: {
       scenario:
-        'Retail Sales leadership wants to boost Q1 unit volume by running a flat 20% site-wide coupon.',
+        'Now meet our second built-in practice company: an Online Retail Store (`retail_orders` and `retail_products`). Leadership asks: "Should we run a flat 20% off coupon across all products to double our order volume?" Let us test it on one product: `PRD-A` (Ergonomic Dock), which lists for $150 and costs us $90 to buy.',
       steps: [
         {
-          stepTitle: '1. Build the baseline unit economics',
+          stepTitle: '1. Check normal profit without any coupon (0% discount)',
           detail:
-            'Take PRD-A (Ergonomic Dock): List price = $150, Unit cost = $90. At 0% discount, gross profit per unit is $60 (40.0% margin).',
+            'Customer pays $150. Product cost is $90. Gross Profit = $150 − $90 = $60 per unit. Gross Margin % = $60 ÷ $150 = 40.0%.',
         },
         {
-          stepTitle: '2. Stress-test the 20% discount guardrail',
+          stepTitle: '2. Test what happens with a 20% discount',
           detail:
-            'At 20% off, net price drops to $120. Unit cost stays $90, so gross profit plunges by half to $30 per unit (25.0% margin).',
-          codeOrFormula: 'New Margin = (120 - 90) / 120 = 30 / 120 = 25.0%',
+            'At 20% off, customer pays $150 × 0.80 = $120. The factory cost is STILL $90! So Gross Profit drops in half to $120 − $90 = $30 per unit, and Margin % falls to $30 ÷ $120 = 25.0% (a 15 percentage-point drop).',
+          codeOrFormula: 'New Profit = $120 − $90 = $30   |   New Margin = $30 ÷ $120 = 25.0%',
         },
         {
-          stepTitle: '3. Calculate required volume lift to break even on profit',
+          stepTitle: '3. Check how much extra volume is needed just to break even',
           detail:
-            'To earn the same $60 profit, volume must double (+100% lift) just to stand still in total gross profit dollars.',
+            'Since profit per unit fell from $60 to $30 (cut in half), the store must sell TWICE as many units (+100% volume jump) just to earn the exact same total profit dollars—while packing twice as many boxes.',
         },
       ],
       outcome:
-        'The metric tree exposes that a 20% discount requires 2× unit volume to maintain profit—guiding leadership toward targeted bundle discounts instead.',
+        'Simple unit math protects the business from an unprofitable promotion—showing leadership why targeted discounts on high-margin items beat a flat 20% site-wide coupon.',
     },
     commonPitfalls: [
       {
-        mistake: 'Celebrating gross GMV while ignoring returns and cancellations',
-        whyItBreaks: 'Returned and cancelled orders consume shipping/handling cost with zero retained revenue.',
-        fix: 'Track Completed Net Revenue separately alongside Return Rate % as a guardrail.',
+        mistake: 'Counting Returned or Cancelled orders as real sales',
+        whyItBreaks: 'Cancelled orders never shipped and Returned orders were refunded, inflating sales numbers falsely.',
+        fix: 'Filter to Completed orders for Net Revenue, and track Return Rate % as a separate guardrail.',
       },
       {
-        mistake: 'Confusing percentage-point change with relative % change',
-        whyItBreaks: 'A margin falling from 40% to 30% is a 10 percentage-point drop, which equals a 25% relative decline.',
-        fix: 'Label absolute differences as "pp" (percentage points) and relative shifts as "%".',
+        mistake: 'Confusing percentage points (pp) with relative % change',
+        whyItBreaks: 'Saying "margin fell 9%" when it dropped from 45% to 36% is ambiguous—people do not know if it is 36% or 41%.',
+        fix: 'Write clearly: "fell 9 percentage points (from 45% to 36%), a 20% relative drop."',
       },
     ],
     cheatSheet: [
-      'Write the algebraic equation for your North Star metric before slicing data.',
-      'Pair Growth KPIs with Margin, Return Rate, or Delinquency guardrails.',
-      'Use "pp" for differences between two percentages (e.g., 40% -> 35% = -5 pp).',
+      'Net Revenue = what customers actually pay after discounts (only on Completed orders).',
+      'Gross Profit = Net Revenue − Product Cost (COGS); Gross Margin % = Gross Profit ÷ Net Revenue.',
+      'Always watch a Guardrail Metric (Margin %, Return Rate %) alongside Growth.',
+      'Use "pp" for differences between two percentages (45% -> 36% = −9 pp).',
     ],
   },
   {
     id: 'm1-l3',
     moduleId: 'mod-1',
     order: 3,
-    title: 'Data Quality Audits, Granularity & Bias Detection',
+    title: 'Checking Data Quality: Rows, IDs, Blanks & Hidden Traps',
     summary:
-      'Systematically audit row grain, primary-key duplicates, NULL semantics, casing drift, and survivorship bias before reporting.',
+      'Learn how tables work from scratch, why blank cells are NOT zero, how typos split groups, and how to spot biased data before trusting any number.',
     durationMinutes: 25,
+    learningObjective:
+      'Inspect a new table with a 5-point checklist—verifying what one row represents, catching duplicate IDs, separating blank ("NULL") cells from zero, cleaning capitalization typos, and spotting missing cohorts.',
+    whyItMatters:
+      'Real company spreadsheets are messy. Skipping a 2-minute data health check causes the most embarrassing analyst mistakes: double-counted sales, distorted averages, and split categories.',
     coreConcepts: [
       {
-        heading: 'Verify Row Granularity First',
+        heading: 'Table Basics: Row Meaning ("Granularity") & Unique IDs',
         explanation:
-          'Granularity defines what one row represents. In retail_orders, one row is an order; in credit_card_transactions, one row is an authorization event; in warehouse_hubs, one row is a facility. Mixing grains without aggregating first causes silent overcounting.',
-        keyTakeaway: 'Always confirm COUNT(*) equals COUNT(DISTINCT primary_key) on entity tables.',
+          'Every table has a rule for what ONE row represents—analysts call this "row granularity" (or grain). In `retail_orders`, 1 row = 1 customer order. In `operations_shipments`, 1 row = 1 package shipment. Each table also has a unique badge column called a Primary Key (like `order_id` = `ORD-501` or `shipment_id` = `SHP-1001`) so every row has its own ID. If an ID appears twice by accident, totals get double-counted.',
+        keyTakeaway:
+          'Before adding anything up, verify: "What does 1 row mean, and is every ID unique?"',
       },
       {
-        heading: 'Three Faces of Missingness (NULL)',
+        heading: 'Blank Cells ("NULL") Are NOT the Same as Zero',
         explanation:
-          'A NULL in delivery_days for an "In Transit" shipment is structurally valid (not yet delivered). A NULL in customer_id on a completed order is an ingestion defect. Treating structural NULLs as 0 distorts average delivery times downward.',
-        keyTakeaway: 'Never blindly coerce NULL to 0—check why the value is missing first.',
+          'In databases and spreadsheets, an intentionally empty cell is called `NULL` (meaning unknown or not finished yet). Suppose a package left the warehouse yesterday and is still on the delivery truck (`status = "In Transit"`). How many days did delivery take? We do not know yet—so `delivery_days` is blank (`NULL`). If an analyst replaces that blank with `0`, calculations treat an unfinished trip as an instant 0-day delivery and make the carrier look falsely fast!',
+        keyTakeaway:
+          'Blank (`NULL`) means "missing or not yet finished"—never replace it with 0 without checking why it is empty.',
       },
       {
-        heading: 'Casing Drift & Dirty Categories',
+        heading: 'Capitalization & Typo Splits ("ApexFreight" vs "apexfreight")',
         explanation:
-          'When source systems log "ApexFreight" and "apexfreight" separately, case-sensitive tools split one carrier into two buckets. Standardizing text case early prevents fragmented group totals.',
-        keyTakeaway: 'Profile DISTINCT category values with TRIM() and LOWER() during initial QA.',
+          'Computers treat `"ApexFreight"` and `"apexfreight"` (or `"HUB-NE "` with an extra trailing space) as completely different labels unless you standardize them first. If 9 shipments say `"ApexFreight"` and 1 says `"apexfreight"`, a report splits one delivery company into two rows.',
+        keyTakeaway:
+          'Always scan unique text labels and standardize capitalization and extra spaces before grouping.',
       },
+      {
+        heading: 'Selection & Survivorship Bias (Who Is Missing from the Table?)',
+        explanation:
+          'Sometimes the biggest mistake is not inside the cells—it is who got left out of the table completely. If you try to figure out why employees quit by surveying only people still working at the company today, everyone who already left is missing! Analysts call that "survivorship bias." Always make sure both groups (stayed AND left, or approved AND declined) are included.',
+        keyTakeaway:
+          'Always ask: "Who is NOT in this dataset that should be here for a fair comparison?"',
+      },
+    ],
+    practicalWorkflow: [
+      '1. Count total rows and confirm every Primary Key ID (like `shipment_id`) appears only once.',
+      '2. Check the earliest and latest dates so you know what time period the table actually covers.',
+      '3. Scan for blank (`NULL`) cells and ask whether they mean "not finished yet" (`In Transit`) or broken data.',
+      '4. Inspect unique category labels (carriers, statuses, departments) for capitalization differences or extra spaces.',
+      '5. Confirm both outcomes exist (e.g., Delivered + Delayed, Retained + Left) before drawing conclusions.',
     ],
     syntaxReference: [
       {
-        label: 'Grain / Duplicate Check',
-        syntax: 'COUNT(*) - COUNT(DISTINCT primary_key) AS duplicate_rows',
-        usage: 'Must equal 0 on any table expected to have unique primary keys.',
+        label: '5-Point New Table Health Check (No Code Needed)',
+        syntax: '1. Row Meaning (1 row = 1 what?)  |  2. Unique IDs (Total Rows = Unique IDs?)\n3. Date Span  |  4. Blank/NULL Meaning  |  5. Clean Category Spelling',
+        usage: 'Run through these 5 checks in Excel filters, Python, or SQL (you will learn the exact SQL checks in Module 3) before building charts.',
       },
       {
-        label: 'Null Rate Audit',
-        syntax: 'SUM(CASE WHEN col IS NULL THEN 1 ELSE 0 END) * 1.0 / COUNT(*)',
-        usage: 'Quantifies missingness per column before modeling.',
+        label: 'Why Blanks Must Be Excluded from Cycle-Time Averages',
+        syntax: 'Average Delivery Days = Sum of Finished Delivery Days ÷ Count of Finished Deliveries Only',
+        usage: 'Never turn a pending "In Transit" blank cell into 0—skip unfinished rows when timing finished deliveries.',
       },
     ],
     workedExample: {
       scenario:
-        'You load operations_shipments (20 rows) to compute average delivery_days and carrier performance.',
+        'You open our built-in `operations_shipments` spreadsheet (20 shipping rows) for the very first time to report average delivery time by carrier.',
       steps: [
         {
-          stepTitle: '1. Inspect status and NULL distribution',
+          stepTitle: '1. Check what one row represents & check IDs',
           detail:
-            'Rows SHP-1013 and SHP-1018 have status = "In Transit" and delivery_days = NULL. Excluding NULLs leaves 18 completed/delayed shipments.',
+            'Each row has a unique `shipment_id` from `SHP-1001` through `SHP-1020` (20 rows = 20 unique shipments, zero duplicates).',
         },
         {
-          stepTitle: '2. Inspect carrier strings',
+          stepTitle: '2. Spot blank (NULL) delivery days on unfinished trips',
           detail:
-            'SHP-1002 logs "apexfreight" and SHP-1008 logs "swifthaul". Without case normalization, GROUP BY carrier yields 5 groups instead of 3.',
+            'Two rows (`SHP-1013` and `SHP-1018`) have `status = "In Transit"` and a blank/`NULL` value for `delivery_days`. Keeping them out of the average leaves 18 completed shipments—preventing two fake "0-day" deliveries from pulling the average down.',
         },
         {
-          stepTitle: '3. Compute clean baseline',
+          stepTitle: '3. Spot capitalization drift in the carrier column',
           detail:
-            'Normalizing carrier names with LOWER()/PROPER() and excluding In Transit rows from transit-time averages yields clean, unbiased carrier metrics.',
+            'Row `SHP-1002` is typed `"apexfreight"` and `SHP-1008` is typed `"swifthaul"` in lowercase. Cleaning capitalization merges 5 messy labels back into the 3 real carriers (`ApexFreight`, `SwiftHaul`, `NorthStar`).',
         },
       ],
       outcome:
-        'A 2-minute QA audit catches both the casing split and the 2 in-transit NULL rows before they corrupt executive KPIs.',
+        'A 2-minute visual audit catches both the 2 unfinished trips and the 2 lowercase typos before they silently corrupt your report.',
     },
     commonPitfalls: [
       {
-        mistake: 'Replacing NULL delivery_days with 0 in Excel AVERAGE()',
-        whyItBreaks: 'Adding two artificial zeros drags average transit time down artificially.',
-        fix: 'Leave blank/NULL for uncompleted events and average only Delivered/Delayed rows.',
+        mistake: 'Filling blank delivery_days cells with 0 in a spreadsheet',
+        whyItBreaks: 'Two unfinished shipments get counted as 0-day deliveries, artificially lowering average shipping time.',
+        fix: 'Leave pending rows blank/NULL and filter to finished deliveries when computing average transit time.',
       },
       {
-        mistake: 'Analyzing only active employees to study attrition causes',
-        whyItBreaks: 'Survivorship bias omits everyone who already quit due to burnout or pay.',
-        fix: 'Include both attrition = "Yes" and "No" cohorts when computing turnover drivers.',
+        mistake: 'Studying employee turnover using only current staff',
+        whyItBreaks: 'People who already quit are invisible in a "current staff only" export (survivorship bias).',
+        fix: 'Analyze a full roster containing both active (`attrition = "No"`) and departed (`attrition = "Yes"`) employees.',
       },
     ],
     cheatSheet: [
-      'Check 5 things on every new table: Row Count, Unique PK, Date Range, NULLs, Distinct Categories.',
-      'Structural NULL != Zero; keep uncompleted events out of cycle-time averages.',
-      'Always normalize whitespace and case on categorical join/group keys.',
+      'Check 5 things on any new table: Row Meaning, Unique IDs, Date Span, Blank Cells, Category Spelling.',
+      'Blank (`NULL`) ≠ Zero; keep pending records out of finished-cycle averages.',
+      'Standardize text casing ("ApexFreight" vs "apexfreight") and extra spaces before grouping.',
+      'Watch for missing groups (survivorship bias) before blaming or praising a trend.',
     ],
   },
   {
     id: 'm1-l4',
     moduleId: 'mod-1',
     order: 4,
-    title: 'Executive Communication & Recommendation Framing',
+    title: 'How to Present Findings Clearly (Answer-First Communication)',
     summary:
-      'Deliver findings using Answer-First structure, quantified dollar/risk impact, and concrete next actions.',
+      'Put your main answer at the top, back it up with real numbers and sample sizes, and avoid claiming "proof" when data only shows a pattern.',
     durationMinutes: 18,
+    learningObjective:
+      'Structure a short stakeholder update with the main answer first (BLUF = Bottom Line Up Front), clear numbers with context, and an honest, practical next action.',
+    whyItMatters:
+      'Great analysis is wasted if busy managers have to read three paragraphs of technical steps to find your conclusion. Clear answer-first writing is what makes junior analysts stand out immediately.',
     coreConcepts: [
       {
-        heading: 'The Pyramid Principle (BLUF)',
+        heading: 'Lead with the Answer (Bottom Line Up Front / BLUF)',
         explanation:
-          'Analysts work chronologically (clean data -> explore -> test -> conclude), but executives read top-down. Lead with the Bottom Line Up Front (BLUF): the core finding, its quantified business impact, and your recommended action—then back it with 2–3 supporting data points.',
-        keyTakeaway: 'Never bury the conclusion at the bottom of a slide or memo.',
+          'When analyzing data, you start with cleaning, then checking, then concluding. When presenting to a manager, flip that order completely! Put the main takeaway in sentence 1 (what happened and how big it is), follow with 2–3 supporting facts, and end with a concrete next step. Managers call this the Pyramid Principle or BLUF (Bottom Line Up Front).',
+        keyTakeaway:
+          'Do not make readers hunt for the conclusion—put the headline answer in the very first sentence.',
       },
       {
-        heading: 'Quantify Impact & Trade-offs',
+        heading: 'Always Show Scale & Sample Size Alongside Percentages',
         explanation:
-          '"SwiftHaul has delays" is an observation. "SwiftHaul missed SLA on 2 of 6 completed shipments (33.3%), concentrated in HUB-MW and HUB-W; shifting HUB-MW overflow to NorthStar saves ~1.5 transit days" is an executive recommendation.',
-        keyTakeaway: 'Pair every insight with scale (how many dollars/orders/people) and a realistic trade-off.',
+          '"Attrition is 83% in overtime" sounds huge—until you check whether it is 5 out of 6 people or 500 out of 600. Giving both the percentage and the actual count ("83.3%, or 5 of 6 overtime workers") keeps your reporting honest and helps leaders judge how big the problem really is.',
+        keyTakeaway:
+          'Pair percentages with real counts (like "5 of 6") and dollar amounts so decision-makers see the true scale.',
       },
+      {
+        heading: 'Pattern (Correlation) vs. Proof (Causation)',
+        explanation:
+          'Even if two things happen together in a table—for example, overtime workers quitting more often—remember that small historical tables show an association (a pattern worth investigating), not mathematical proof that overtime alone caused every departure. Other factors like pay, role level, or manager could also play a role. Being honest about limits builds huge credibility.',
+        keyTakeaway:
+          'Report patterns accurately and suggest where to look next—do not overclaim "proof" from a small snapshot.',
+      },
+    ],
+    practicalWorkflow: [
+      '1. Write one clear headline sentence stating what changed and how big it is (replace "Sales Chart" with "East Region Drives 48% of Completed Retail Revenue").',
+      '2. Add 2–3 specific supporting points showing exact numbers and counts (e.g., "5 of 6" or "$1,400").',
+      '3. State one practical action the team can take next—and any honest caveat (like small sample size).',
     ],
     syntaxReference: [
       {
-        label: '3-Part Insight Sentence',
-        syntax: '[What changed + Magnitude] driven by [Root Driver], resulting in [Action + Expected Impact].',
-        usage: 'Standardize chart titles and executive summary bullets around this template.',
+        label: '3-Part Answer-First Insight Sentence',
+        syntax: '[Headline Finding + Dollar/Percent Size] driven by [Where It Happens], so [Recommended Action].',
+        usage: 'Use this structure for slide titles, Slack updates, and executive summary bullets.',
       },
     ],
     workedExample: {
       scenario:
-        'Summarizing HR attrition findings for the Chief People Officer based on hr_employees.',
+        'Now meet a third built-in practice company table: `hr_employees` (a 16-person company roster tracking department, salary, overtime status, and "attrition"—meaning whether the employee left the company). The Head of People asks: "Where are we losing staff?"',
       steps: [
         {
-          stepTitle: '1. State the headline finding',
+          stepTitle: '1. State the main finding first (BLUF)',
           detail:
-            'Voluntary attrition is 31.25% overall (5 of 16 employees), but 83.3% of overtime workers (5 of 6) left versus 0% of non-overtime staff.',
+            'Overall turnover in our 16-person roster is 31.3% (5 departures out of 16 staff), and every single departure happened among overtime workers: 5 of 6 overtime employees left (83.3%) compared with 0 of 10 non-overtime staff.',
         },
         {
-          stepTitle: '2. Pinpoint affected departments',
+          stepTitle: '2. Pinpoint which teams are affected',
           detail:
-            'Operations (2 departures) and Sales (2 departures) carry all overtime-linked churn, heavily concentrated in Junior/Mid roles under 20 months tenure.',
+            'Operations (2 departures) and Sales (2 departures) account for 4 of the 5 departures, concentrated in Junior and Mid-level staff under 20 months at the company.',
         },
         {
-          stepTitle: '3. Propose a measurable intervention',
+          stepTitle: '3. Give a clear, honest recommendation',
           detail:
-            'Audit shift scheduling in Operations and Sales territory load within budget headroom before adding new headcount.',
+            'Review shift scheduling in Operations and Sales workload first. Note honestly that because this sample is small (16 employees), we should also check pay and manager feedback alongside overtime hours.',
         },
       ],
       outcome:
-        'Leadership receives a crisp, quantified diagnosis with zero fluff and an immediate operational focus.',
+        'In 3 short sentences, leadership gets the headline risk, exact counts, the two teams to inspect first, and an honest note about sample limits.',
     },
     commonPitfalls: [
       {
-        mistake: 'Writing descriptive chart titles like "Sales by Region"',
-        whyItBreaks: 'Forces busy stakeholders to decode the takeaway themselves.',
-        fix: 'Use action titles: "East Region Drives 48% of Completed Retail Revenue".',
+        mistake: 'Writing vague chart titles like "Shipments by Carrier" or "Attrition Table"',
+        whyItBreaks: 'Forces busy stakeholders to squint at bars and guess what the takeaway is supposed to be.',
+        fix: 'Write conclusion titles: "West Hub Delays Account for $1,400 (48%) of Delayed Freight Spend".',
       },
       {
-        mistake: 'Presenting correlation as proven causation',
-        whyItBreaks: 'Claiming overtime "caused" attrition without controlling for role level or pay invites valid pushback.',
-        fix: 'State association clearly and note confounding variables to verify.',
+        mistake: 'Claiming one variable "caused" the outcome from a small table alone',
+        whyItBreaks: 'Stakeholders will immediately ask about pay, tenure, or seasonality—hurting trust if you overstated proof.',
+        fix: 'Say "strongly associated with" and list 1–2 other factors worth checking.',
       },
     ],
     cheatSheet: [
-      'Lead with the answer, then provide 2–3 supporting numbers, then state the recommendation.',
-      'Replace generic chart titles ("Attrition by Dept") with conclusion titles.',
-      'Always state sample size or denominator alongside percentages (e.g., "5 of 6").',
+      'Lead with the conclusion first, then 2–3 numbers, then 1 concrete next step.',
+      'Replace generic titles ("Sales by Region") with takeaway titles.',
+      'Always pair % with raw counts ("5 of 6") and stay honest about small sample sizes.',
     ],
   },
 
@@ -1112,7 +1189,14 @@ export const LMS_LESSONS: LmsLesson[] = [
   },
 
   // ============================================================
-  // MODULE 4: DATA VISUALIZATION & BI STORYTELLING
+  // MODULE 4: PYTHON FOR DATA ANALYSIS
+  // MODULE 5: STATISTICS & EXPERIMENTATION
+  // ============================================================
+  ...PYTHON_LESSONS,
+  ...STATISTICS_LESSONS,
+
+  // ============================================================
+  // MODULE 6: DATA VISUALIZATION & BI STORYTELLING
   // ============================================================
   {
     id: 'm4-l1',
@@ -1857,6 +1941,11 @@ export const LMS_LESSONS: LmsLesson[] = [
       'Reconcile number disputes with a clear bridge (Gross -> Exclusions -> Net).',
     ],
   },
+
+  // ============================================================
+  // MODULE 9: AI-POWERED DATA ANALYTICS & MODERN WORKFLOWS
+  // ============================================================
+  ...AI_ANALYTICS_LESSONS,
 ];
 
 export function getModuleById(id: string): LmsModule | undefined {

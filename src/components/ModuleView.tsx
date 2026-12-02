@@ -191,6 +191,8 @@ export function ModuleView({
   const lessons = getLessonsForModule(mod.id);
   const doneCount = lessons.filter((l) => state.completedLessonIds.includes(l.id)).length;
   const pct = lessons.length > 0 ? Math.round((doneCount / lessons.length) * 100) : 0;
+  const nextModuleLesson =
+    lessons.find((l) => !state.completedLessonIds.includes(l.id)) ?? lessons[0];
   const lab = getLabById(mod.labId);
   const quiz = getQuizById(mod.quizId);
   const quizResult = state.quizResults[mod.quizId];
@@ -216,7 +218,7 @@ export function ModuleView({
 
       {/* Module Overview Header */}
       <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
               <CourseIcon iconKey={mod.iconKey} className="w-6 h-6" />
@@ -232,7 +234,76 @@ export function ModuleView({
               <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">{mod.description}</p>
             </div>
           </div>
+
+          {nextModuleLesson && (
+            <a
+              href={`#/lesson/${nextModuleLesson.id}`}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shrink-0"
+            >
+              <span>
+                {doneCount === 0
+                  ? 'Start Lesson 1'
+                  : doneCount < lessons.length
+                    ? `Continue Lesson ${nextModuleLesson.order}`
+                    : 'Review Lesson 1'}
+              </span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          )}
         </div>
+
+        {/* 4-Step Module Flow */}
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-2 text-xs">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+            <p className="font-semibold text-slate-900">1. Read Lessons</p>
+            <p className="text-slate-600 mt-0.5 tabular-nums">
+              {doneCount}/{lessons.length} completed
+            </p>
+          </div>
+          {lab && (
+            <a
+              href={`#/lab/${lab.id}`}
+              className="bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 transition-colors"
+            >
+              <p className="font-semibold text-slate-900">2. Practice Lab</p>
+              <p className="text-slate-600 mt-0.5">{lab.domain} sandbox</p>
+            </a>
+          )}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+            <p className="font-semibold text-slate-900">3. Open-Ended Check</p>
+            <p className="text-slate-600 mt-0.5">
+              {openEndedTasks.length} graded prompt{openEndedTasks.length === 1 ? '' : 's'} below
+            </p>
+          </div>
+          {quiz && (
+            <a
+              href={`#/quiz/${quiz.id}`}
+              className="bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200 rounded-xl px-3.5 py-2.5 transition-colors"
+            >
+              <p className="font-semibold text-blue-900">4. Module {mod.order} Quiz</p>
+              <p className="text-blue-700 mt-0.5">
+                {quizResult?.passed ? `Passed (${quizResult.bestScorePercent}%)` : '80% passing score'}
+              </p>
+            </a>
+          )}
+        </div>
+
+        {mod.id === 'mod-1' && (
+          <div className="bg-blue-50/60 border border-blue-200 rounded-xl p-4 sm:p-5 space-y-2 text-xs sm:text-sm text-slate-700">
+            <p className="font-display font-semibold text-slate-900">
+              Course Context &amp; Starting Point (Zero Prerequisites Needed)
+            </p>
+            <p className="leading-relaxed">
+              Think of this curriculum as a guided apprenticeship. You do not need to know Excel
+              formulas, SQL code, Python, or statistics before beginning Module 1. Throughout all 9
+              modules, you work as a junior Data Analyst inside four built-in sample companies stored
+              right in your browser: <span className="font-medium text-slate-900">Operations &amp; Shipping</span>,{' '}
+              <span className="font-medium text-slate-900">Online Retail Store</span>,{' '}
+              <span className="font-medium text-slate-900">Credit Card Banking</span>, and{' '}
+              <span className="font-medium text-slate-900">HR Workforce</span>.
+            </p>
+          </div>
+        )}
 
         {(mod.id === 'mod-python' || mod.id === 'mod-stats') && (
           <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-700">

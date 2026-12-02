@@ -40,18 +40,18 @@ export const LMS_QUIZZES: LmsQuiz[] = [
       },
       {
         id: 'q1-3',
-        topicTag: 'NULL Semantics',
+        topicTag: 'Blank Cells (NULL)',
         prompt:
-          'In operations_shipments, two "In Transit" rows have NULL in delivery_days. What happens if you replace those NULLs with 0 before computing AVG(delivery_days)?',
+          'In operations_shipments, two "In Transit" packages are still on the truck, so their `delivery_days` cell is blank (NULL). What happens if you type 0 into those blank cells before calculating the average delivery days?',
         options: [
           'Average delivery time increases artificially',
-          'Average delivery time drops artificially because uncompleted shipments are counted as 0-day deliveries',
-          'SQL throws a divide-by-zero error',
-          'Nothing changes because 0 and NULL behave identically in AVG()',
+          'Average delivery time drops artificially because unfinished packages are counted as instant 0-day deliveries',
+          'The average throws a divide-by-zero error',
+          'Nothing changes because 0 and blank (NULL) are treated identically in averages',
         ],
         correctIndex: 1,
         explanation:
-          'AVG() automatically skips NULLs, whereas coercing structural NULLs to 0 injects two fake "instant 0-day" deliveries and understates actual transit time.',
+          'Averages automatically skip blank (NULL) cells, whereas replacing structural blanks with 0 injects two fake "instant 0-day" deliveries and makes shipping look faster than reality.',
       },
       {
         id: 'q1-4',
@@ -250,7 +250,7 @@ export const LMS_QUIZZES: LmsQuiz[] = [
   {
     id: 'quiz-mod-python',
     moduleId: 'mod-python',
-    title: 'Python for Data Analysis Quiz',
+    title: 'Module 4 Quiz: Python for Data Analysis',
     subtitle: 'Data cleaning, pandas filtering, merges, groupby aggregations, and vectorized NumPy stats.',
     passingPercent: 80,
     questions: [
@@ -349,7 +349,7 @@ export const LMS_QUIZZES: LmsQuiz[] = [
   {
     id: 'quiz-mod-stats',
     moduleId: 'mod-stats',
-    title: 'Statistics & Experimentation Quiz',
+    title: 'Module 5 Quiz: Statistics & Experimentation',
     subtitle: 'Distributions, skewness, conditional probability, confidence intervals, and causal discipline.',
     passingPercent: 80,
     questions: [
@@ -448,7 +448,7 @@ export const LMS_QUIZZES: LmsQuiz[] = [
   {
     id: 'quiz-mod-4',
     moduleId: 'mod-4',
-    title: 'Module 4 Quiz: Data Visualization, Star Schemas & DAX',
+    title: 'Module 6 Quiz: Data Visualization, Star Schemas & DAX',
     subtitle: 'Chart selection, star-schema modeling, SUMX iterators, and CALCULATE.',
     passingPercent: 80,
     questions: [
@@ -531,7 +531,7 @@ export const LMS_QUIZZES: LmsQuiz[] = [
   {
     id: 'quiz-mod-5',
     moduleId: 'mod-5',
-    title: 'Module 5 Quiz: Applied Business Case Studies',
+    title: 'Module 7 Quiz: Applied Business Case Studies',
     subtitle: 'Cross-domain synthesis across Operations, Retail, Banking, and HR cases.',
     passingPercent: 80,
     questions: [
@@ -610,7 +610,7 @@ export const LMS_QUIZZES: LmsQuiz[] = [
   {
     id: 'quiz-mod-6',
     moduleId: 'mod-6',
-    title: 'Module 6 Quiz: Interview Prep & Scenario Diagnostics',
+    title: 'Module 8 Quiz: Interview Prep & Scenario Diagnostics',
     subtitle: 'SQL traps, case sizing, root-cause trees, and stakeholder management.',
     passingPercent: 80,
     questions: [
